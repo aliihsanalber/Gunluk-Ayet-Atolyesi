@@ -16,6 +16,18 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Sabit imza: CI, AYET_KEYSTORE ile anahtar dosyasini verir (bkz. android-app/imza-kur.ps1).
+    // Yoksa Gradle'in o makineye ozgu gecici debug anahtari kullanilir.
+    signingConfigs {
+        debug {
+            if (System.getenv('AYET_KEYSTORE')) {
+                storeFile file(System.getenv('AYET_KEYSTORE'))
+                storePassword 'android'
+                keyAlias 'androiddebugkey'
+                keyPassword 'android'
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false

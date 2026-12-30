@@ -147,14 +147,17 @@ işaretinden ikiye), `1 / 2` numarası, çerçeve (yok/sade/süslü), renkler, 4
 
 ## Yenilikler (v5)
 
-- **Ayet seçimi açılır menü:** sûre seçince başlangıç/bitiş ayeti menüden seçilir (telefonda numara yazmak gerekmez)
+- **İlk açılış ve varsayılan meâl:** İlk kurulumda varsayılan meâl **Diyanet İşleri Meali (Yeni)** (`diyanetisleriyeni`) ve başlangıç ayeti `2:255`tir; kayıtlı tercihler korunur. Yenilemede en son bakılan ayet, meâl düzenlemeleri ve kart bazlı özelleştirmeler geri yüklenir; rastgele seçim yalnız **Rastgele ayet** düğmesiyle çalışır
+- **Birleşik meâl grupları:** Seçili meâlde ortak çevirili ardışık ayetler otomatik olarak grubu kapsayacak şekilde normalleştirilir, çoklu kartlarda grup bütünlüğü korunur
+- **Ayet seçimi ve dokunma kaydırma:** Hem başlangıç hem bitiş için açılır liste yanında doğrudan sayı girişi vardır. Panoda sağa/sola kaydırma önceki/sonraki ayet veya gruba geçer
+- **Paylaşım ve önbellek:** Paylaşım penceresi hemen açılır, kart PNG'leri arka planda hazırlanıp önbelleklenir; mobil tarayıcıda tüm platform düğmeleri cihazın yerel paylaşım ekranını kullanır
+- **Meâl sahibi yazı boyutu:** Varsayılan olarak kartın meâl boyutuna orantılı (~%87) otomatik ölçeklenir; elle ayarlanabilir ve otomatiğe döndürülebilir
 - **Rastgele ayet:** tüm Kur'an'dan seçer (eskiden yalnız ~50 öne çıkan ayet); önerilen ayetler
   **30 gün** tekrar önerilmez (gün sayısı Ayarlar'dan değişir, geçmiş tarayıcıda saklanır, temizlenebilir)
 - **Meâl düzenleme:** üst çubuktaki "✎ Meâli düzenle" ile ayet başına metin düzeltilir ("Orijinaline dön" var)
-- **5 meâl** (Yaşar Nuri Öztürk eklendi); meâller `meals/` içinde ayrı dosya, seçilince yüklenir (sayfa 6,9 → 2,5 MB)
-- **19 meâl yazı tipi** (Poppins, Montserrat, Roboto, Open Sans, Lato, Nunito, Raleway, Work Sans, Mulish, Source Sans, Inter, DM Sans… + serifler) ve italik açma/kapama
+- **Meâl dosyaları ve yazı tipleri:** Meâller `meals/` içinde ayrı dosya, seçilince yüklenir; **19 meâl yazı tipi** ve italik/yaslama seçenekleri
 - **Besmele boyutu** ayarı; Arapça / meâl / başlık / besmele / meâl sahibi / sayfa no boyutları **rakamla** girilebilir
-- Service worker artık sayfayı önce ağdan alır: yeni sürüm telefonda hemen görünür
+- Service worker sayfayı önce ağdan alır ve çevrimdışı JSON isteklerini HTML'e düşürmez
 
 ## Özellikler (v4)
 

@@ -71,7 +71,7 @@ for (const [key, src] of Object.entries(meals)) {
 /* Gömülü veri (index.html): yalnız varsayılan meâl. Diğer meâller meals/<anahtar>.json
    olarak ayrı dosyada tutulur ve seçilince yüklenir (sayfa hafif kalır).
    Yeni meâl eklemek = meals/ içine dosya koymak + meals/index.json'a satır eklemek. */
-const DEFAULT = 'diyanet';
+const DEFAULT = 'diyanetisleriyeni';
 const MEALS_DIR = path.join(__dirname, 'meals');
 fs.mkdirSync(MEALS_DIR, { recursive: true });
 const catalog = [];
@@ -84,6 +84,16 @@ try {
   const old = JSON.parse(fs.readFileSync(path.join(MEALS_DIR, 'index.json'), 'utf8'));
   for (const o of old) if (!catalog.some((c) => c.key === o.key) && fs.existsSync(path.join(MEALS_DIR, o.key + '.json'))) catalog.push(o);
 } catch (e) {}
+
+let defaultMealData = mealData[DEFAULT];
+if (!defaultMealData) {
+  const defPath = path.join(MEALS_DIR, DEFAULT + '.json');
+  if (!fs.existsSync(defPath)) throw new Error('Varsayılan meâl bulunamadı: ' + defPath);
+  defaultMealData = JSON.parse(fs.readFileSync(defPath, 'utf8'));
+  if (!catalog.some((c) => c.key === DEFAULT)) {
+    catalog.push({ key: DEFAULT, name: defaultMealData.name, author: defaultMealData.author });
+  }
+}
 fs.writeFileSync(path.join(MEALS_DIR, 'index.json'), JSON.stringify(catalog, null, 1));
 
 const PICKS = [
@@ -100,7 +110,7 @@ const OUT = {
   names: NAMES,
   counts,
   ar: A,
-  meals: { [DEFAULT]: mealData[DEFAULT] },
+  meals: { [DEFAULT]: defaultMealData },
   catalog,
   defaultMeal: DEFAULT,
   picks: PICKS

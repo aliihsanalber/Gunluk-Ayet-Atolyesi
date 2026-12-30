@@ -18,17 +18,19 @@ let html = fs.readFileSync(R('gunun-ayeti-atolyesi.src.html'), 'utf8');
 const fontB64  = fs.readFileSync(R('assets', 'HafsUthmanicScript-Regular.otf')).toString('base64');
 const frameB64 = fs.readFileSync(R('assets', 'cerceve2-clear.png')).toString('base64');
 const qdata    = fs.readFileSync(R('data', 'qdata.json'), 'utf8').trim();
+const coreJs   = fs.readFileSync(R('atelier-core.js'), 'utf8').trim();
 
-for (const [name, v] of [['qdata', qdata]]) {
-  JSON.parse(v); // geçerlilik
+for (const [name, v] of [['qdata', qdata], ['coreJs', coreJs]]) {
+  if (name === 'qdata') JSON.parse(v); // geçerlilik
   if (v.includes('</script')) { console.error(name + ' içinde </script var'); process.exit(1); }
 }
 
 html = html.replace('@@FONT_B64@@', fontB64);
 html = html.replace('@@FRAME_B64@@', frameB64);
 html = html.replace('@@QDATA_JSON@@', () => qdata);
+html = html.replace('/* @@CORE_JS@@ */', () => coreJs);
 
-for (const tok of ['@@FONT_B64@@', '@@FRAME_B64@@', '@@QDATA_JSON@@']) {
+for (const tok of ['@@FONT_B64@@', '@@FRAME_B64@@', '@@QDATA_JSON@@', '@@CORE_JS@@']) {
   if (html.includes(tok)) { console.error('Yer tutucu kaldı:', tok); process.exit(1); }
 }
 

@@ -2,7 +2,7 @@
    - Sayfa (index.html) önce AĞDAN denenir: yeni sürüm yayınlanınca telefonda hemen görünür;
      internet yoksa önbellekten açılır.
    - meals/*.json meâl dosyaları ilk kullanımda önbelleğe alınır (sonra çevrimdışı çalışır). */
-const CACHE = 'ayet-atolyesi-v2';
+const CACHE = 'ayet-atolyesi-v3';
 const SHELL = ['.', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -28,6 +28,10 @@ self.addEventListener('fetch', (e) => {
         if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
         return res;
       })
-      .catch(() => caches.match(req).then((r) => r || caches.match('index.html')))
+      .catch(() => caches.match(req).then((r) => {
+        if (r) return r;
+        if (req.mode === 'navigate') return caches.match('index.html');
+        return new Response('Offline', { status: 503, statusText: 'Offline' });
+      }))
   );
 });

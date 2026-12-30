@@ -59,7 +59,8 @@
 
 
   /* ---- stage / cards ---- */
-  .stage { background: radial-gradient(140% 90% at 50% 0%, color-mix(in srgb, var(--stage) 84%, #fff) 0%, var(--stage) 62%), var(--stage); position: relative; overflow: hidden; min-height: 52vh; }
+  .stage { background: radial-gradient(140% 90% at 50% 0%, color-mix(in srgb, var(--stage) 84%, #fff) 0%, var(--stage) 62%), var(--stage); position: relative; overflow: hidden; min-height: 52vh; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .stage-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; color: var(--ink-dim); font-size: 14px; }
   @media (min-width: 1180px) { .stage { min-height: 0; } }
   .cards-row { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(var(--preview-scale, 0.3)); transform-origin: center; display: flex; gap: 56px; align-items: center; }
 
@@ -121,9 +122,9 @@
   .card[data-frame="ornate"] .c-chip { right: 132px; bottom: 128px; }
   .card[data-frame="simple"] .c-chip { right: 96px; bottom: 92px; }
   .card[data-chip=""] .c-chip { display: none; }
-  .c-author { position: absolute; left: 0; right: 0; text-align: center; bottom: 96px; font-family: 'Karla', sans-serif; font-weight: 400; font-size: var(--author-size, 24px); color: var(--card-ink, #234B32); opacity: 0.55; letter-spacing: 0.04em; pointer-events: none; }
-  .card[data-frame="ornate"] .c-author { bottom: 180px; }
-  .card[data-frame="simple"] .c-author { bottom: 140px; }
+  .c-author { position: absolute; left: 0; right: 0; text-align: center; bottom: 96px; padding: 0 70px; font-family: 'Karla', sans-serif; font-weight: 400; font-size: var(--author-size, 24px); line-height: 1.25; color: var(--card-ink, #234B32); opacity: 0.55; letter-spacing: 0.04em; pointer-events: none; }
+  .card[data-frame="ornate"] .c-author { bottom: 180px; padding: 0 130px; }
+  .card[data-frame="simple"] .c-author { bottom: 140px; padding: 0 100px; }
   .c-page { position: absolute; left: 0; right: 0; text-align: center; bottom: 52px; font-family: 'Karla', sans-serif; font-weight: 500; font-size: var(--page-size, 26px); color: var(--card-ink, #234B32); opacity: 0.38; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; pointer-events: none; }
   .card[data-page=""] .c-page { display: none; }
 
@@ -216,6 +217,10 @@
   .result-img { max-width: 100%; max-height: 46vh; width: auto; border: 1px solid var(--line); border-radius: 8px; display: block; background: #fff; margin: 0 auto 10px; }
   .sheet .closex { float: right; margin: -6px -6px 0 0; border: 0; background: transparent; color: var(--ink-dim); font-size: 20px; cursor: pointer; line-height: 1; }
   .save-hint { font-size: 12px; color: var(--ink-dim); margin: 12px 0 0; line-height: 1.5; border-top: 1px solid var(--line); padding-top: 12px; }
+  .export-status { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; margin: 0 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: 13px; color: var(--ink-dim); }
+  .export-status[hidden] { display: none; }
+  .export-status.error { border-color: #B44; color: #A22; background: color-mix(in srgb, #B44 10%, var(--surface)); }
+  .sheet button.act:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
   .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: 13px; z-index: 60; opacity: 0; pointer-events: none; transition: opacity 0.2s; max-width: 90vw; text-align: center; }
   .toast.show { opacity: 1; }
 
@@ -226,6 +231,16 @@
   .nav-ctl .nav-btn { width: 34px; padding: 7px 0; font-size: 14px; }
   .nav-ctl .combo-wrap { max-width: 240px; }
   .nav-ctl input.num, .nav-ctl select.num { width: 74px; font-size: 13px; padding: 7px 6px; cursor: pointer; }
+  .ayah-pair { display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); overflow: hidden; min-width: 0; }
+  .ayah-pair:focus-within { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .nav-ctl input.ayah-in { width: 58px; border: 0; border-radius: 0; background: transparent; padding: 7px 4px; text-align: center; font-size: 13px; cursor: text; -moz-appearance: textfield; }
+  .nav-ctl input.ayah-in:focus-visible { outline: none; }
+  .nav-ctl input.ayah-in::-webkit-outer-spin-button, .nav-ctl input.ayah-in::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .ayah-sel-wrap { position: relative; width: 32px; flex: 0 0 32px; border-left: 1px solid var(--line); display: flex; align-items: center; justify-content: center; }
+  .ayah-sel-wrap::after { content: "\25BE"; font-size: 12px; color: var(--ink-dim); pointer-events: none; }
+  .nav-ctl select.ayah-sel { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; background: transparent; color: transparent; appearance: none; -webkit-appearance: none; padding: 0; cursor: pointer; }
+  .nav-ctl select.ayah-sel:focus-visible { outline: none; }
+  .nav-ctl select.ayah-sel option { color: var(--ink); background: var(--surface); }
   .nav-ctl .edit-ctl { white-space: nowrap; padding: 7px 12px; font-size: 13px; }
   @media (max-width: 700px) {
     .nav-ctl { gap: 6px; padding: 8px 10px; }
@@ -233,18 +248,24 @@
     .nav-ctl .nav-btn { min-height: 42px; } .nav-ctl .dice-ctl, .nav-ctl .edit-ctl { min-height: 42px; }
     input.combo { font-size: 16px; min-height: 42px; }
     .nav-ctl .dice-ctl, .nav-ctl .edit-ctl { flex: 1 1 40%; justify-content: center; }
-    .sure-row, .ayah-row { display: flex; align-items: center; gap: 6px; flex: 1 1 100%; }
+    .sure-row, .ayah-row { display: flex; align-items: center; gap: 6px; flex: 1 1 100%; min-width: 0; }
     .sure-row .combo-wrap { flex: 1; min-width: 0; max-width: none; }
-    .ayah-row { gap: 8px; } .ayah-row select.num { flex: 1; width: auto; }
+    .ayah-row { gap: 6px; }
+    .ayah-pair { flex: 1 1 0; min-width: 0; min-height: 42px; }
+    .nav-ctl input.ayah-in { flex: 1 1 0; width: auto; min-width: 38px; min-height: 42px; font-size: 16px; }
+    .ayah-sel-wrap { width: 34px; flex: 0 0 34px; min-height: 42px; }
+    .nav-ctl select.ayah-sel { width: 100%; min-height: 42px; font-size: 16px; }
   }
   @media (min-width: 701px) { .sure-row, .ayah-row { display: contents; } }
   .nav-ctl .ayah-label-ctl { font-size: 11px; color: var(--ink-dim); flex: 0 0 auto; }
   .nav-ctl .dash-ctl { color: var(--ink-dim); }
   .top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
-  .settings-overlay { position: fixed; inset: 0; z-index: 40; display: none; align-items: stretch; justify-content: flex-end; }
+  .settings-overlay { position: fixed; inset: 0; z-index: 40; display: none; align-items: stretch; justify-content: flex-end; overscroll-behavior: contain; }
   .settings-overlay.open { display: flex; }
   .settings-overlay-bg { position: absolute; inset: 0; cursor: pointer; }
-  .settings-panel { position: relative; background: var(--surface); border-left: 1px solid var(--line); width: 440px; max-width: 92vw; max-height: 100vh; overflow-y: auto; padding: 0 0 60px; box-shadow: -8px 0 30px var(--shadow); }
+  .settings-panel { position: relative; background: var(--surface); border-left: 1px solid var(--line); width: 440px; max-width: 92vw; max-height: 100vh; overflow-y: auto; overscroll-behavior: contain; padding: 0 0 60px; box-shadow: -8px 0 30px var(--shadow); }
+  .settings-head { touch-action: pan-x; }
+  html.settings-open, body.settings-open { overscroll-behavior-y: contain; }
   .settings-open .stage { margin-right: 440px; }
   /* Telefon: ayarlar alttan açılan sayfa; kart önizlemesi üstte görünür kalır, her değişiklik anında yansır. */
   @media (max-width: 700px) {
@@ -320,9 +341,15 @@
     </div>
     <div class="ayah-row">
       <span class="ayah-label-ctl">Ayet</span>
-      <select class="num" id="ayahStart" aria-label="Başlangıç ayeti"></select>
+      <div class="ayah-pair">
+        <input class="num ayah-in" id="ayahStartInput" type="number" inputmode="numeric" pattern="[0-9]*" min="1" step="1" aria-label="Başlangıç ayeti numarası">
+        <div class="ayah-sel-wrap"><select class="num ayah-sel" id="ayahStart" aria-label="Başlangıç ayeti seç"></select></div>
+      </div>
       <span class="dash-ctl">&ndash;</span>
-      <select class="num" id="ayahEnd" aria-label="Bitiş ayeti"></select>
+      <div class="ayah-pair">
+        <input class="num ayah-in" id="ayahEndInput" type="number" inputmode="numeric" pattern="[0-9]*" min="1" step="1" aria-label="Bitiş ayeti numarası">
+        <div class="ayah-sel-wrap"><select class="num ayah-sel" id="ayahEnd" aria-label="Bitiş ayeti seç"></select></div>
+      </div>
     </div>
   </div>
 
@@ -443,8 +470,8 @@
         <input type="range" id="besRange" min="20" max="140" step="1" value="46">
       </div>
       <div>
-        <div class="slider-head"><span>Meâl sahibi</span><span class="val"><input class="szin" id="authorNum" type="number" inputmode="numeric" min="6" max="150" step="1" aria-label="Meâl sahibi boyutu (px)"> px</span><span hidden id="authorVal">24 px</span></div>
-        <input type="range" id="authorRange" min="12" max="48" step="1" value="24">
+        <div class="slider-head"><span>Meâl sahibi <button type="button" class="act mini" id="authorAuto">Otomatik</button></span><span class="val"><input class="szin" id="authorNum" type="number" inputmode="numeric" min="6" max="150" step="1" aria-label="Meâl sahibi boyutu (px)"> px</span><span hidden id="authorVal">24 px</span></div>
+        <input type="range" id="authorRange" min="12" max="64" step="1" value="24">
       </div>
       <div>
         <div class="slider-head"><span>Sayfa no</span><span class="val"><input class="szin" id="pageNum" type="number" inputmode="numeric" min="6" max="150" step="1" aria-label="Sayfa no boyutu (px)"> px</span><span hidden id="pageVal">26 px</span></div>
@@ -501,6 +528,10 @@
     <button class="closex" id="modalClose" type="button" aria-label="Kapat">&times;</button>
     <h2 id="modalTitle">Kart hazır</h2>
     <p class="sub" id="modalSub">Paylaşmaya hazır PNG.</p>
+    <div id="exportStatus" class="export-status" hidden>
+      <span id="exportStatusText">Kart görseli hazırlanıyor…</span>
+      <button class="act mini" id="exportRetry" type="button" hidden>Yeniden dene</button>
+    </div>
     <div id="resultImgs"></div>
     <div class="share-grid" style="margin-bottom:10px">
       <button class="act" data-share="whatsapp" type="button">WhatsApp</button>
@@ -528,7 +559,7 @@
       <button class="act" id="mealRevertAll" type="button">Hepsini orijinaline döndür</button>
       <button class="act" id="mealDone" type="button" style="background:var(--gold);border-color:var(--gold);color:#FBF7EC;font-weight:700">Tamam</button>
     </div>
-    <p class="hint">Değişiklik karta anında yansır. Düzenlenen metin yalnız bu oturumda ve seçili meâl için geçerlidir.</p>
+    <p class="hint">Değişiklik karta anında yansır ve seçili meâl için tarayıcıda saklanır.</p>
   </div>
 </div>
 
@@ -539,6 +570,7 @@
 <script>
 (function () {
   "use strict";
+  /* @@CORE_JS@@ */
   var Q = JSON.parse(document.getElementById("qdata").textContent);
 
   var BG_SWATCHES = [
@@ -561,61 +593,90 @@
   var $ = function (id) { return document.getElementById(id); };
   var stage = $("stage"), cardsRow = $("cardsRow");
   var sureInput = $("sureInput"), sureList = $("sureList"), ayahStart = $("ayahStart"), ayahEnd = $("ayahEnd");
+  var ayahStartInput = $("ayahStartInput"), ayahEndInput = $("ayahEndInput");
   var fSource = $("fSource"), fArabic = $("fArabic"), fMeal = $("fMeal");
   var arRange = $("arRange"), trRange = $("trRange"), srcRange = $("srcRange"), authorRange = $("authorRange"), pageRange = $("pageRange");
   var arVal = $("arVal"), trVal = $("trVal"), srcVal = $("srcVal"), authorVal = $("authorVal"), pageVal = $("pageVal");
   var arNum = $("arNum"), trNum = $("trNum"), srcNum = $("srcNum"), authorNum = $("authorNum"), pageNum = $("pageNum"), besNum = $("besNum"), besRange = $("besRange");
-  function setNum(el, v) { if (document.activeElement !== el) el.value = Math.round(v); }
+  function setNum(el, v) { if (el && document.activeElement !== el) el.value = Math.round(v); }
   var autoFitTgl = $("autoFit"), besmeleTgl = $("besmeleTgl"), spreadTgl = $("spreadTgl"), compactTgl = $("compactTgl"), justifyTgl = $("mealJustify"), justFitTgl = $("mealJustFit"), arJustifyTgl = $("arJustify");
   var toastEl = $("toast");
 
-  var LS = "gunun-ayeti-atolyesi.v4";
+  var LS_V4 = "gunun-ayeti-atolyesi.v4", LS = "gunun-ayeti-atolyesi.v5";
+  var hydrated = false, pendingDraft = null, userNavigated = false, isResizingCard = false;
   var state = {
     sure: 2, a1: 255, a2: 255,
     frame: "ornate", bg: "#F4ECE0",
     auto: true, spread: true, compact: false, tight: 0, justify: false, justFit: true, arJustify: false, besmele: true, splitMode: "auto",
-    mealKey: "diyanet", arText: "simple", arFont: "UthmanicHafs", mealFont: "Lora", mealItalic: true, besmeleSize: null, randDays: 30, last: null, shared: null,
-    authorSize: 24, pageNumSize: 26,
+    mealKey: AtelierCore.INITIAL_DEFAULT_MEAL, arText: "simple", arFont: "UthmanicHafs", mealFont: "Lora", mealItalic: true, besmeleSize: null, randDays: 30, last: null, shared: null,
+    authorSize: null, pageNumSize: 26,
     pages: [], sel: 0
   };
-  var DEF = { ink: "#234B32", srcInk: "#8A6E1A", mealFont: "Lora", authorSize: 24, pageNumSize: 26 };
+  var DEF = { ink: "#234B32", srcInk: "#8A6E1A", mealFont: "Lora", authorSize: null, pageNumSize: 26 };
+  var EDITS = {};   /* "meâl|sûre|ayet" -> elle düzenlenmiş metin (tarayıcıda saklanır) */
   function load() {
-    try {
-      var s = JSON.parse(localStorage.getItem(LS) || "{}");
-      ["frame", "bg", "auto", "spread", "compact", "tight", "justify", "justFit", "arJustify", "besmele", "splitMode"].forEach(function (k) { if (s[k] !== undefined) state[k] = s[k]; });
-      if (s.ink) DEF.ink = s.ink;
-      if (s.srcInk) DEF.srcInk = s.srcInk;
-      if (s.mealKey) state.mealKey = s.mealKey;
-      if (s.mealFont) state.mealFont = s.mealFont;
-      if (s.arFont) state.arFont = s.arFont;
-      if (s.arText) state.arText = s.arText;
-      if (s.mealItalic !== undefined) state.mealItalic = !!s.mealItalic;
-      if (s.besmeleSize) state.besmeleSize = +s.besmeleSize;
-      if (s.randDays !== undefined && s.randDays !== null) state.randDays = +s.randDays;
-      if (s.last && s.last.length === 3) state.last = s.last;
-      if (s.shared && s.shared.length === 3) state.shared = s.shared;
-      if (s.authorSize) DEF.authorSize = s.authorSize;
-      if (s.pageNumSize) DEF.pageNumSize = s.pageNumSize;
-      if (s.theme) document.documentElement.setAttribute("data-theme", s.theme);
-    } catch (e) {}
+    var rawV5 = null, rawV4 = null;
+    try { rawV5 = localStorage.getItem(LS); } catch (e) {}
+    try { rawV4 = localStorage.getItem(LS_V4); } catch (e) {}
+    var p = AtelierCore.parseStoredState(rawV5, rawV4, sureCount);
+    state.sure = p.sure; state.a1 = p.a1; state.a2 = p.a2;
+    state.frame = p.frame; state.bg = p.bg;
+    state.auto = p.auto; state.spread = p.spread; state.compact = p.compact; state.tight = p.tight;
+    state.justify = p.justify; state.justFit = p.justFit; state.arJustify = p.arJustify;
+    state.besmele = p.besmele; state.splitMode = p.splitMode;
+    state.mealKey = p.mealKey; state.arText = p.arText; state.arFont = p.arFont;
+    state.mealFont = p.mealFont; DEF.mealFont = p.mealFont; state.mealItalic = p.mealItalic;
+    state.besmeleSize = p.besmeleSize; state.randDays = p.randDays;
+    state.authorSize = p.authorSize; state.pageNumSize = p.pageNumSize;
+    DEF.authorSize = p.authorSize; DEF.pageNumSize = p.pageNumSize;
+    DEF.ink = p.ink; DEF.srcInk = p.srcInk;
+    state.last = [p.sure, p.a1, p.a2];
+    state.shared = p.shared;
+    EDITS = p.edits || {};
+    pendingDraft = p.draft || null;
+    if (p.theme) document.documentElement.setAttribute("data-theme", p.theme);
+  }
+  function buildDraftSnapshot() {
+    if (!state.pages || !state.pages.length) return null;
+    return {
+      v: AtelierCore.DRAFT_VERSION,
+      ref: [state.sure, state.a1, state.a2],
+      mealKey: getMealKey(),
+      sel: state.sel,
+      pages: state.pages.map(function (p) {
+        return {
+          ink: p.ink, srcInk: p.srcInk,
+          manual: !!p.manual, arSize: p.arSize, trSize: p.trSize, srcSize: p.srcSize,
+          fixedH: p.fixedH || null,
+          customSrc: p.customSrc ? p.src : null,
+          customArabic: p.customArabic ? p.arabic : null,
+          customMeal: p.customMeal ? p.meal : null
+        };
+      })
+    };
   }
   function save() {
+    if (!hydrated) return;
     try {
       var pg = state.pages[state.sel] || {};
       localStorage.setItem(LS, JSON.stringify({
+        v: AtelierCore.SCHEMA_VERSION,
         frame: state.frame, bg: state.bg, auto: state.auto, spread: state.spread, compact: state.compact, tight: state.tight, justify: state.justify, justFit: state.justFit, arJustify: state.arJustify, besmele: state.besmele, splitMode: state.splitMode,
         mealKey: state.mealKey, arText: state.arText, arFont: state.arFont, mealFont: state.mealFont, mealItalic: state.mealItalic, besmeleSize: state.besmeleSize, randDays: state.randDays,
         last: [state.sure, state.a1, state.a2], shared: state.shared, authorSize: state.authorSize, pageNumSize: state.pageNumSize,
         ink: pg.ink || DEF.ink, srcInk: pg.srcInk || DEF.srcInk,
-        theme: document.documentElement.getAttribute("data-theme") || ""
+        theme: document.documentElement.getAttribute("data-theme") || "",
+        edits: EDITS,
+        draft: buildDraftSnapshot()
       }));
     } catch (e) {}
   }
 
   var AR_DIGITS = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
   function toArabicNum(n) { return String(n).split("").map(function (d) { return AR_DIGITS[+d]; }).join(""); }
-  function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  function clamp(x, a, b) { return AtelierCore.clamp(x, a, b); }
   function besSz(trSz) { return state.besmeleSize || clamp(trSz * 0.98, 30, 58); }
+  function authorSz(trSz) { return AtelierCore.computeAuthorSize(trSz, state.authorSize); }
   function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function norm(s) {
     return (s || "").toLocaleLowerCase("tr")
@@ -642,21 +703,56 @@
     var t = (state.arText === "simple" && AR2) ? AR2[s - 1][v - 1] : Q.ar[s - 1][v - 1];
     return (t || "").trim();
   }
-  function getMealKey() { return state.mealKey || Q.defaultMeal || "diyanet"; }
-  function getMeal() { return Q.meals[getMealKey()] || Q.meals[Q.defaultMeal]; }
-  var EDITS = {};   /* "meâl|sûre|ayet" -> elle düzenlenmiş metin (yalnız bu oturum) */
+  function embeddedFallbackKey() {
+    if (Q.defaultMeal && Q.meals[Q.defaultMeal]) return Q.defaultMeal;
+    var ks = Object.keys(Q.meals || {});
+    return ks[0] || "diyanet";
+  }
+  function getMealKey() { return state.mealKey || AtelierCore.INITIAL_DEFAULT_MEAL; }
+  function getMeal() { return Q.meals[getMealKey()] || Q.meals[embeddedFallbackKey()]; }
+  function catalogMealName(key) {
+    var cat = Q.catalog || [];
+    for (var i = 0; i < cat.length; i++) if (cat[i].key === key) return cat[i].name;
+    if (Q.meals[key] && Q.meals[key].name) return Q.meals[key].name;
+    if (key === AtelierCore.INITIAL_DEFAULT_MEAL) return "Diyanet İşleri Meali (Yeni)";
+    return key;
+  }
   function editKey(s, v) { return getMealKey() + "|" + s + "|" + v; }
-  function ayahTrOrig(s, v) {
-    var t = (((getMeal().tr[s - 1] || [])[v - 1]) || "").trim();
-    if (!t) { t = (((Q.meals[Q.defaultMeal].tr[s - 1] || [])[v - 1]) || "").trim(); state._fallback = true; }
-    return t.replace(/\s*$/, "");
+  function fallbackTr(s, v) {
+    var fb = Q.meals[Q.defaultMeal] || Q.meals.diyanet || Q.meals[embeddedFallbackKey()];
+    return fb ? ((((fb.tr[s - 1] || [])[v - 1]) || "").trim()) : "";
   }
-  function ayahTr(s, v) {
+  function ayahTrOrigInfo(s, v) {
+    var key = getMealKey();
+    var m = Q.meals[key];
+    if (!m) {
+      return { text: fallbackTr(s, v).replace(/\s*$/, ""), isFallback: false };
+    }
+    var t = (((m.tr[s - 1] || [])[v - 1]) || "").trim();
+    if (t) return { text: t.replace(/\s*$/, ""), isFallback: false };
+    var fb = fallbackTr(s, v);
+    return { text: fb.replace(/\s*$/, ""), isFallback: !!fb };
+  }
+  function ayahTrOrig(s, v) { return ayahTrOrigInfo(s, v).text; }
+  function ayahTrInfo(s, v) {
     var k = editKey(s, v);
-    return Object.prototype.hasOwnProperty.call(EDITS, k) ? EDITS[k] : ayahTrOrig(s, v);
+    if (Object.prototype.hasOwnProperty.call(EDITS, k)) return { text: EDITS[k], isFallback: false, edited: true };
+    var orig = ayahTrOrigInfo(s, v);
+    return { text: orig.text, isFallback: orig.isFallback, edited: false };
   }
-  function mealName() { return getMeal().name || ""; }
-  function mealAuthor() { return (getMeal().name || "") + (state._fallback ? " (eksik ayetlerde Diyanet)" : ""); }
+  function ayahTr(s, v) { return ayahTrInfo(s, v).text; }
+  function rangeHasFallback(s, a1, a2) {
+    for (var v = a1; v <= a2; v++) if (ayahTrInfo(s, v).isFallback) return true;
+    return false;
+  }
+  function mealName() { return Q.meals[getMealKey()] ? (Q.meals[getMealKey()].name || "") : catalogMealName(getMealKey()); }
+  function mealAuthor(hasVerseFallback) {
+    if (state._offlineFallback) {
+      var fb = getMeal();
+      return (fb.name || "Diyanet İşleri Meali") + " (" + catalogMealName(state._offlineFallback) + " çevrimdışı, geçici yedek)";
+    }
+    return (getMeal().name || "") + (hasVerseFallback ? " (eksik ayetlerde Diyanet)" : "");
+  }
 
   /* meâller meals/<anahtar>.json olarak ayrı tutulur; seçilince yüklenir */
   function loadMeal(key) {
@@ -667,12 +763,15 @@
     }).then(function (j) { Q.meals[key] = j; return j; });
   }
   function fillMealSelect() {
-    var sel = $("mealSelect"), cat = Q.catalog || [];
+    var sel = $("mealSelect"), cat = (Q.catalog || []).slice();
+    if (!cat.some(function (c) { return c.key === AtelierCore.INITIAL_DEFAULT_MEAL; })) {
+      cat.push({ key: AtelierCore.INITIAL_DEFAULT_MEAL, name: "Diyanet İşleri Meali (Yeni)", author: "Diyanet İşleri Başkanlığı" });
+    }
     sel.innerHTML = "";
     cat.forEach(function (c) {
       var o = document.createElement("option"); o.value = c.key; o.textContent = c.name; sel.appendChild(o);
     });
-    if (!cat.some(function (c) { return c.key === getMealKey(); })) state.mealKey = Q.defaultMeal;
+    if (!cat.some(function (c) { return c.key === getMealKey(); })) state.mealKey = AtelierCore.INITIAL_DEFAULT_MEAL;
     sel.value = getMealKey();
     $("mealCount").textContent = cat.length + " meâl. Meâl kaynağını değiştirince kart otomatik güncellenir.";
   }
@@ -682,25 +781,17 @@
     }).catch(function () {});
   }
   function mealSentence(v, txt) { return v + ". " + txt + (/[.!?…”"]$/.test(txt) ? "" : "."); }
-  /* Bazı meâller ardışık ayetleri tek metin olarak verir (aynı metin her ayette tekrarlanır).
-     Aynı metni taşıyan komşu ayetler bir grup sayılır: etiket "99-100", metin bir kez yazılır. */
-  function mealGroup(s, v) {
-    var t = ayahTr(s, v), n = sureCount(s), a = v, b = v;
-    if (!t) return { a: v, b: v };
-    while (a > 1 && ayahTr(s, a - 1) === t) a--;
-    while (b < n && ayahTr(s, b + 1) === t) b++;
-    return { a: a, b: b };
-  }
+  function mealGroup(s, v) { return AtelierCore.mealGroup(s, v, sureCount, ayahTr); }
+  function normalizeRange(s, a1, a2) { return AtelierCore.normalizeRange(s, a1, a2, sureCount, ayahTr); }
+  function partitionMealGroups(s, a1, a2) { return AtelierCore.partitionMealGroups(s, a1, a2, sureCount, ayahTr); }
   function mealLabel(s, v) { var g = mealGroup(s, v); return g.a === g.b ? String(v) : g.a + "-" + g.b; }
 
   function composeRange(s, a1, a2) {
     var arParts = [], mealParts = [];
-    for (var v = a1; v <= a2; v++) {
-      arParts.push(ayahAr(s, v) + " ﴿" + toArabicNum(v) + "﴾");
-      var g = mealGroup(s, v);
-      if (v > a1 && g.a < v) continue;   /* grubun devamı: metin zaten yazıldı */
-      mealParts.push(mealSentence(g.a === g.b ? v : g.a + "-" + g.b, ayahTr(s, v)));
-    }
+    for (var v = a1; v <= a2; v++) arParts.push(ayahAr(s, v) + " ﴿" + toArabicNum(v) + "﴾");
+    partitionMealGroups(s, a1, a2).forEach(function (g) {
+      mealParts.push(mealSentence(g.a === g.b ? g.a : g.a + "-" + g.b, g.text));
+    });
     return { src: refLabel(s, a1, a2), arabic: arParts.join(" "), meal: "“" + mealParts.join("\n") + "”" };
   }
 
@@ -721,50 +812,8 @@
 
   /* ---- meaning split ---- */
   var WAQF = /[ۖ-ۜۘ]/;
-  function splitArabicByWaqf(ar) {
-    // separate trailing ayah marker
-    var marker = "", body = ar;
-    var mm = ar.match(/\s*(﴿[^﴾]+﴾)\s*$/);
-    if (mm) { marker = " " + mm[1]; body = ar.slice(0, mm.index).trim(); }
-    var re = /[ۖ-ۜۘ]/g, pos = [], m;
-    while ((m = re.exec(body)) !== null) pos.push(m.index);
-    var cut;
-    if (pos.length) {
-      var mid = body.length / 2;
-      cut = pos.reduce(function (a, b) { return Math.abs(b - mid) < Math.abs(a - mid) ? b : a; });
-      cut = cut + 1;
-    } else {
-      var w = body.split(/\s+/); var half = Math.ceil(w.length / 2);
-      cut = w.slice(0, half).join(" ").length;
-    }
-    var p1 = body.slice(0, cut).trim();
-    var p2 = body.slice(cut).trim() + marker;
-    return [p1, p2];
-  }
-  function splitMealBySentence(meal) {
-    var c = meal.replace(/^[“"'\s]+/, "").replace(/[”"'\s]+$/, "");
-    var lead = "";
-    if (c.indexOf("\n") >= 0) {   /* ayet ayet: ayet sınırında böl */
-      var ls = c.split("\n").filter(Boolean), tot = ls.join("").length, ac = 0, a1 = [], a2 = [];
-      if (ls.length > 1) {
-        ls.forEach(function (x) { if (ac < tot / 2) { a1.push(x); ac += x.length; } else a2.push(x); });
-        if (!a2.length) a2.push(a1.pop());
-        return ["“" + a1.join("\n") + "”", "“" + a2.join("\n") + "”"];
-      }
-      c = ls[0] || c;
-    }
-    var lm = c.match(/^(\d+\.\s*)/);
-    if (lm) { lead = lm[1]; c = c.slice(lm[0].length); }
-    var sents = c.split(/(?<=[.!?…])\s+/).filter(Boolean);
-    if (sents.length < 2) {
-      var w = c.split(/\s+/); var h = Math.ceil(w.length / 2);
-      return ["“" + lead + w.slice(0, h).join(" ") + "…”", "“…" + w.slice(h).join(" ") + "”"];
-    }
-    var total = c.length, acc = 0, i1 = [], i2 = [];
-    sents.forEach(function (x) { if (acc < total / 2) { i1.push(x); acc += x.length; } else i2.push(x); });
-    if (!i2.length) { i2.push(i1.pop()); }
-    return ["“" + lead + i1.join(" ") + "”", "“" + i2.join(" ") + "”"];
-  }
+  function splitArabicByWaqf(ar) { return AtelierCore.splitArabicByWaqf(ar); }
+  function splitMealBySentence(meal) { return AtelierCore.splitMealBySentence(meal); }
 
   /* ---- page model ---- */
   function newPage(o) {
@@ -855,14 +904,14 @@
     var mf = state.mealFont || DEF.mealFont, mfi = FONT_INFO[mf] || {};
     el.style.setProperty("--meal-font", "'" + mf + "', " + (mfi.serif ? "Georgia, serif" : "system-ui, sans-serif"));
     el.style.setProperty("--meal-style", state.mealItalic ? "italic" : "normal");
-    el.style.setProperty("--author-size", (state.authorSize || DEF.authorSize) + "px");
+    el.style.setProperty("--author-size", authorSz(pg.trSize) + "px");
     el.style.setProperty("--page-size", (state.pageNumSize || DEF.pageNumSize) + "px");
     el.querySelector(".c-source").textContent = pg.src;
     el.querySelector(".c-arabic").innerHTML = buildArabic(pg.arabic);
     var mealEl = el.querySelector(".c-meal"); mealEl.textContent = "";
     String(pg.meal || "").split("\n").forEach(function (ln) { var d = document.createElement("div"); d.className = "m-line"; d.textContent = ln; mealEl.appendChild(d); });
     el.querySelector(".c-chip").textContent = pg.chip || "";
-    el.querySelector(".c-author").textContent = pg.mealAuthor || mealAuthor();
+    el.querySelector(".c-author").textContent = pg.mealAuthor || mealAuthor(state._fallback);
     var pgEl = el.querySelector(".c-page");
     if (pgEl) { pgEl.textContent = pg.pageLabel || ""; el.dataset.page = pg.pageLabel || ""; }
     arJustifyGuard(el);
@@ -965,11 +1014,12 @@
       h.addEventListener("dblclick", function (e) {
         e.stopPropagation();
         var pg = state.pages[Array.prototype.indexOf.call(cardsRow.children, el)]; if (!pg) return;
-        delete pg.fixedH; paintCard(el, pg); fitPreview(); toast("Kart yüksekliği otomatiğe döndü.");
+        delete pg.fixedH; paintCard(el, pg); fitPreview(); invalidateAndScheduleExport(); save(); toast("Kart yüksekliği otomatiğe döndü.");
       });
       h.addEventListener("pointerdown", function (e) {
         var i = Array.prototype.indexOf.call(cardsRow.children, el), pg = state.pages[i]; if (!pg) return;
         e.preventDefault(); e.stopPropagation();
+        isResizingCard = true;
         selectPage(i);
         var minH = Math.min(CARD_H_MAX, Math.max(700, naturalCardH(pg) + 24));   /* içerik iç içe geçmeyecek en sıkı yükseklik */
         if (!pg.fixedH) { pg.fixedH = pg.cardH || 1920; paintCard(el, pg); }
@@ -982,7 +1032,7 @@
         var H = clamp(Math.round((drag.h + dy) / 2) * 2, drag.min, CARD_H_MAX);
         drag.pg.fixedH = H; drag.pg.cardH = H; el.style.setProperty("--card-h", H + "px");
       });
-      function end() { if (!drag) return; drag = null; h.classList.remove("drag"); fitPreview(); }
+      function end() { if (!drag) return; isResizingCard = false; drag = null; h.classList.remove("drag"); fitPreview(); invalidateAndScheduleExport(); save(); }
       h.addEventListener("pointerup", end); h.addEventListener("pointercancel", end);
       el.appendChild(h);
     });
@@ -1034,30 +1084,36 @@
   }
 
   function buildPages() {
-    state._fallback = false;
+    state._fallback = rangeHasFallback(state.sure, state.a1, state.a2);
     var base = composeRange(state.sure, state.a1, state.a2);
+    var baseAuthor = mealAuthor(state._fallback);
+    var groups = partitionMealGroups(state.sure, state.a1, state.a2);
 
     var pages;
     if (state.splitMode === "off") {
-      var pOff = newPage({ src: base.src, arabic: base.arabic, meal: base.meal, showBesmele: state.besmele, mealAuthor: mealAuthor() });
+      var pOff = newPage({ src: base.src, arabic: base.arabic, meal: base.meal, showBesmele: state.besmele, mealAuthor: baseAuthor });
       fitPage(pOff);
       pages = [pOff];
     } else {
-      var pSingle = newPage({ src: base.src, arabic: base.arabic, meal: base.meal, showBesmele: state.besmele, mealAuthor: mealAuthor() });
+      var pSingle = newPage({ src: base.src, arabic: base.arabic, meal: base.meal, showBesmele: state.besmele, mealAuthor: baseAuthor });
       var sf = fitPage(pSingle);
       if (state.splitMode === "auto" && !sf.cramped) {
         pages = [pSingle];
-      } else if (state.a2 > state.a1) {
+      } else if (groups.length > 1) {
         pages = [];
-        var count = state.a2 - state.a1 + 1;
-        for (var v = state.a1; v <= state.a2; v++) {
+        for (var gi = 0; gi < groups.length; gi++) {
+          var g = groups[gi];
+          var gAr = [];
+          for (var v = g.a; v <= g.b; v++) gAr.push(ayahAr(state.sure, v) + " ﴿" + toArabicNum(v) + "﴾");
+          var gLbl = g.a === g.b ? String(g.a) : g.a + "-" + g.b;
+          var gFallback = rangeHasFallback(state.sure, g.a, g.b);
           var pv = newPage({
-            src: refLabel(state.sure, v, v),
-            arabic: ayahAr(state.sure, v) + " ﴿" + toArabicNum(v) + "﴾",
-            meal: "\u201c" + mealSentence(mealLabel(state.sure, v), ayahTr(state.sure, v)) + "\u201d",
-            showBesmele: v === state.a1 && state.besmele,
-            chip: (v - state.a1 + 1) + " / " + count,
-            mealAuthor: mealAuthor()
+            src: refLabel(state.sure, g.a, g.b),
+            arabic: gAr.join(" "),
+            meal: "\u201c" + mealSentence(gLbl, g.text) + "\u201d",
+            showBesmele: gi === 0 && state.besmele,
+            chip: (gi + 1) + " / " + groups.length,
+            mealAuthor: mealAuthor(gFallback)
           });
           var f = fitPage(pv);
           if (f.cramped) pages.push.apply(pages, longSplit(pv));
@@ -1082,13 +1138,15 @@
   function longSplit(pg) {
     var ar = splitArabicByWaqf(pg.arabic);
     var me = splitMealBySentence(pg.meal);
-    var p1 = newPage({ src: pg.src, arabic: ar[0], meal: me[0], showBesmele: pg.showBesmele, chip: "1 / 2", pageLabel: "1 - 2", mealAuthor: mealAuthor() });
-    var p2 = newPage({ src: pg.src, arabic: ar[1], meal: me[1], showBesmele: false, chip: "2 / 2", pageLabel: "2 - 2", mealAuthor: mealAuthor() });
+    var auth = pg.mealAuthor || mealAuthor(state._fallback);
+    var p1 = newPage({ src: pg.src, arabic: ar[0], meal: me[0], showBesmele: pg.showBesmele, chip: "1 / 2", pageLabel: "1 - 2", mealAuthor: auth });
+    var p2 = newPage({ src: pg.src, arabic: ar[1], meal: me[1], showBesmele: false, chip: "2 / 2", pageLabel: "2 - 2", mealAuthor: auth });
     [p1, p2].forEach(fitPage);
     return [p1, p2];
   }
 
   /* ---- render preview ---- */
+  var suppressCardClickUntil = 0;
   function render() {
     cardsRow.innerHTML = "";
     cardsRow.classList.toggle("multi", state.pages.length > 1);
@@ -1103,7 +1161,7 @@
         el.style.setProperty("--source-size", pg.srcSize + "px");
         el.style.setProperty("--besmele-size", besSz(pg.trSize) + "px");
       }
-      el.addEventListener("click", function () { selectPage(i); });
+      el.addEventListener("click", function () { if (Date.now() < suppressCardClickUntil) return; selectPage(i); });
       cardsRow.appendChild(el);
       wireHandles(el);
       arJustifyGuard(el);   /* ölçüm için kart DOM'da olmalı */
@@ -1111,11 +1169,13 @@
     });
     fitPreview();
     syncControls();
+    invalidateAndScheduleExport();
   }
   function selectPage(i) {
     state.sel = clamp(i, 0, state.pages.length - 1);
     Array.prototype.forEach.call(cardsRow.children, function (el, k) { el.classList.toggle("sel", k === state.sel); });
     syncControls();
+    save();
   }
 
   function fitPreview() {
@@ -1133,11 +1193,12 @@
     fSource.value = pg.src; fArabic.value = pg.arabic; fMeal.value = pg.meal;
     arRange.value = Math.round(pg.arSize); trRange.value = Math.round(pg.trSize); srcRange.value = Math.round(pg.srcSize);
     setNum(arNum, pg.arSize); setNum(trNum, pg.trSize); setNum(srcNum, pg.srcSize);
-    var aSz = state.authorSize || DEF.authorSize, pSz = state.pageNumSize || DEF.pageNumSize;
-    authorRange.value = aSz; setNum(authorNum, aSz);
-    pageRange.value = pSz; setNum(pageNum, pSz);
+    var aSz = authorSz(pg.trSize), pSz = state.pageNumSize || DEF.pageNumSize;
+    authorRange.value = clamp(aSz, +authorRange.min, +authorRange.max); setNum(authorNum, aSz);
+    if ($("authorAuto")) $("authorAuto").disabled = state.authorSize == null;
+    pageRange.value = clamp(pSz, +pageRange.min, +pageRange.max); setNum(pageNum, pSz);
     var bSz = besSz(pg.trSize);
-    besRange.value = Math.round(bSz); setNum(besNum, bSz);
+    besRange.value = clamp(Math.round(bSz), +besRange.min, +besRange.max); setNum(besNum, bSz);
     $("besAuto").disabled = !state.besmeleSize;
     var dis = state.auto && !pg.manual;
     arRange.disabled = dis; trRange.disabled = dis; srcRange.disabled = dis;
@@ -1147,7 +1208,7 @@
   }
   function repaintSel() {
     var el = cardsRow.children[state.sel], pg = state.pages[state.sel];
-    if (el && pg) { paintCard(el, pg); }
+    if (el && pg) { paintCard(el, pg); invalidateAndScheduleExport(); }
   }
   function autofitSel() {
     var pg = state.pages[state.sel]; if (!pg) return;
@@ -1156,18 +1217,47 @@
   }
 
   /* ---- nav ---- */
-  function loadRef(s, a1, a2) {
-    state.sure = clamp(s, 1, 114);
-    var cnt = sureCount(state.sure);
-    state.a1 = clamp(a1, 1, cnt);
-    state.a2 = clamp(a2 || a1, state.a1, cnt);
+  function isSingleUnit() {
+    return state.a1 === state.a2 || partitionMealGroups(state.sure, state.a1, state.a2).length <= 1;
+  }
+  function applyDraftToPages(draft) {
+    if (!AtelierCore.isDraftMatch(draft, state.sure, state.a1, state.a2, getMealKey())) return;
+    var count = Math.min(state.pages.length, draft.pages.length);
+    for (var i = 0; i < count; i++) {
+      var pg = state.pages[i], dp = draft.pages[i];
+      if (!pg || !dp) continue;
+      if (dp.ink) pg.ink = dp.ink;
+      if (dp.srcInk) pg.srcInk = dp.srcInk;
+      var hasCustomText = false;
+      if (dp.customSrc != null) { pg.src = dp.customSrc; pg.customSrc = true; }
+      if (dp.customArabic != null) { pg.arabic = dp.customArabic; pg.customArabic = true; hasCustomText = true; }
+      if (dp.customMeal != null) { pg.meal = dp.customMeal; pg.customMeal = true; hasCustomText = true; }
+      if (dp.fixedH != null) pg.fixedH = dp.fixedH;
+      if (dp.manual && dp.arSize && dp.trSize && dp.srcSize) {
+        pg.manual = true; pg.arSize = dp.arSize; pg.trSize = dp.trSize; pg.srcSize = dp.srcSize;
+      } else if (!state.auto && dp.arSize && dp.trSize && dp.srcSize) {
+        pg.arSize = dp.arSize; pg.trSize = dp.trSize; pg.srcSize = dp.srcSize;
+      } else if (hasCustomText && state.auto) {
+        fitPage(pg);
+      }
+    }
+    state.sel = clamp(draft.sel || 0, 0, state.pages.length - 1);
+  }
+  function loadRef(s, a1, a2, opts) {
+    opts = opts || {};
+    if (!opts.fromInit) { userNavigated = true; pendingDraft = null; hydrated = true; }
+    var normR = normalizeRange(s, a1, a2);
+    state.sure = normR.sure;
+    state.a1 = normR.a1;
+    state.a2 = normR.a2;
     fillAyahSelects();
     if (document.activeElement !== sureInput) sureInput.value = sureLabel(state.sure);
     state.sel = 0;
     buildPages();
+    if (opts.draft) applyDraftToPages(opts.draft);
     render();
     save();
-    if (state._fallback) toast(mealName() + " bu ayet için veride yok; Diyanet meâli kullanıldı.");
+    if (state._fallback && !state._offlineFallback) toast(mealName() + " bu ayet için veride yok; Diyanet meâli kullanıldı.");
   }
   function fillAyahSelects() {
     var cnt = sureCount(state.sure);
@@ -1178,12 +1268,12 @@
     }
     fill(ayahStart, 1, state.a1);
     fill(ayahEnd, state.a1, state.a2);
+    if (ayahStartInput) { ayahStartInput.max = cnt; if (document.activeElement !== ayahStartInput) ayahStartInput.value = String(state.a1); }
+    if (ayahEndInput) { ayahEndInput.max = cnt; if (document.activeElement !== ayahEndInput) ayahEndInput.value = String(state.a2); }
   }
   function stepAyah(d) {
-    var s = state.sure, a = state.a1 + d;
-    if (a < 1) { s = s > 1 ? s - 1 : 114; a = sureCount(s); }
-    else if (a > sureCount(s)) { s = s < 114 ? s + 1 : 1; a = 1; }
-    loadRef(s, a, a);
+    var nxt = AtelierCore.stepRef(state.sure, state.a1, state.a2, d, sureCount, ayahTr);
+    loadRef(nxt.sure, nxt.a1, nxt.a2);
   }
   /* Rastgele ayet: tüm Kur'an'dan. Yalnızca PAYLAŞILAN ayetler son N gün (varsayılan 30) tekrar önerilmez;
      paylaşılmamış ayetler tekrar çıkabilir. Geçmiş yalnız bu cihazda (localStorage) tutulur. */
@@ -1196,12 +1286,13 @@
     Object.keys(h).forEach(function (k) { if (now - h[k] > lim) delete h[k]; });
     return h;
   }
-  /* Paylaşım/indirme/kopyalama başarılı olunca: ayet(ler)i "paylaşıldı" say, bir sonraki açılışta bu ayet gösterilsin. */
-  function markShared() {
+  /* Paylaşım/indirme/kopyalama başarılı olunca: ayet(ler)i "paylaşıldı" say (açılışta her zaman son görüntülenen açılır). */
+  function markShared(refOverride) {
+    var ref = (refOverride && refOverride.length === 3) ? refOverride : [state.sure, state.a1, state.a2];
     var h = rhPrune(rhLoad()), now = Date.now();
-    for (var v = state.a1; v <= state.a2; v++) h[state.sure + ":" + v] = now;
+    for (var v = ref[1]; v <= ref[2]; v++) h[ref[0] + ":" + v] = now;
     rhSave(h);
-    state.shared = [state.sure, state.a1, state.a2];
+    state.shared = ref.slice();
     save(); updateRandInfo();
   }
   function baseLetters(t) { return (t.match(/[\u0621-\u064A]/g) || []).length; }
@@ -1300,17 +1391,89 @@
     ? window.claude.use("downloads").catch(function () { return null; })
     : Promise.resolve(null);
 
+  var ornateWarmPromise = null;
+  function warmOrnate() {
+    if (ornateWarmPromise) return ornateWarmPromise;
+    ornateWarmPromise = new Promise(function (res) {
+      try {
+        var img = new Image();
+        img.onload = img.onerror = function () { res(); };
+        img.src = ORNATE_SRC;
+        if (typeof img.decode === "function") img.decode().then(res, res);
+      } catch (e) { res(); }
+    });
+    return ornateWarmPromise;
+  }
+
+  /* html-to-image varsayılanda sayfadaki TÜM Google font ailelerini gömer (yüzlerce dosya, ~11 MB) ve
+     PNG saniyelerce gecikir. Yalnız bu kartın kullandığı yazı tiplerini gömeriz. */
+  var fontFetchCache = new Map();
+  function fetchCached(url, asData) {
+    var key = (asData ? "d:" : "t:") + url;
+    if (!fontFetchCache.has(key)) {
+      var p = fetch(url).then(function (r) {
+        if (!r.ok) throw new Error("font indirilemedi");
+        if (!asData) return r.text();
+        return r.blob().then(function (b) { return blobToB64(b).then(function (d) { return "data:" + (b.type || "font/woff2") + ";base64," + d; }); });
+      });
+      p.catch(function () { fontFetchCache.delete(key); });
+      fontFetchCache.set(key, p);
+    }
+    return fontFetchCache.get(key);
+  }
+  async function cardFontCss(el) {
+    try {
+      var families = [], nodes = [el].concat(Array.prototype.slice.call(el.querySelectorAll("*")));
+      nodes.forEach(function (n) {
+        String(getComputedStyle(n).fontFamily || "").split(",").forEach(function (f) {
+          f = f.trim().replace(/^["']|["']$/g, "").toLowerCase();
+          if (f && families.indexOf(f) < 0) families.push(f);
+        });
+      });
+      var text = String(el.textContent || "");
+      var codepoints = Array.from(new Set(Array.from(text + text.toLocaleUpperCase("tr")), function (c) { return c.codePointAt(0); }));
+      var local = Array.prototype.map.call(document.querySelectorAll("style"), function (s) { return s.textContent; }).join("\n");
+      var sheets = [{ css: local, base: document.baseURI }];
+      var imports = local.match(/@import\s+url\(\s*['"][^'"]+['"]/g) || [];
+      for (var i = 0; i < imports.length; i++) {
+        var href = imports[i].replace(/^[^'"]*['"]/, "").replace(/['"]$/, "");
+        sheets.push({ css: await fetchCached(href, false), base: href });
+      }
+      var out = [];
+      for (var s = 0; s < sheets.length; s++) {
+        var faces = AtelierCore.pickFontFaces(sheets[s].css, families, codepoints);
+        for (var j = 0; j < faces.length; j++) {
+          var face = faces[j], urls = face.match(/url\(\s*['"]?[^'")]+['"]?\s*\)/g) || [];
+          for (var k = 0; k < urls.length; k++) {
+            var u = urls[k].replace(/^url\(\s*['"]?/, "").replace(/['"]?\s*\)$/, "");
+            if (u.indexOf("data:") === 0) continue;
+            var data = await fetchCached(new URL(u, sheets[s].base).href, true);
+            face = face.replace(urls[k], function () { return "url(" + data + ")"; });
+          }
+          out.push(face);
+        }
+      }
+      return out.length ? out.join("\n") : null;
+    } catch (e) {
+      return null; // kütüphanenin kendi (yavaş) gömme yoluna düş
+    }
+  }
+
   async function renderOnePng(idx) {
     var el = cardsRow.children[idx];
     if (!el) throw new Error("kart bulunamadı");
-    try { await document.fonts.ready; } catch (e) {}
-    await new Promise(function (r) { setTimeout(r, 60); });
+    if (!window.htmlToImage || typeof window.htmlToImage.toBlob !== "function") {
+      throw new Error("görsel motoru yüklenemedi");
+    }
+    try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+    if (state.frame === "ornate") await warmOrnate();
     var opts = {
       width: 1080, height: el.offsetHeight || 1920, pixelRatio: 2, backgroundColor: state.bg,
       filter: function (n) { return !(n && n.classList && n.classList.contains("rz")); },
       style: { transform: "none", margin: "0", filter: "none", outline: "0", "outline-offset": "0" }
     };
-    if (!renderOnePng._primed) { try { await window.htmlToImage.toBlob(el, opts); } catch (e) {} renderOnePng._primed = true; }
+    var fontCss = await cardFontCss(el);
+    if (fontCss) opts.fontEmbedCSS = fontCss;
     var blob = await window.htmlToImage.toBlob(el, opts);
     if (!blob) throw new Error("görsel üretilemedi");
     return blob;
@@ -1318,92 +1481,239 @@
   function fileBase() {
     return "ayet-" + refLabel(state.sure, state.a1, state.a2).replace(/[^0-9A-Za-zĞğÜüŞşİıÖöÇç]+/g, "-").replace(/^-+|-+$/g, "");
   }
-  var lastFiles = [];
-  async function buildFiles() {
-    lastFiles = [];
-    try {
-      for (var i = 0; i < state.pages.length; i++) {
-        var suf = state.pages.length > 1 ? "-" + (i + 1) : "";
-        lastFiles.push(new File([await renderOnePng(i)], fileBase() + suf + ".png", { type: "image/png" }));
+
+  var bgExportTimer = null;
+  var activeModalEntry = null;
+  var modalPreviewUrls = [];
+  function clearModalPreviews() {
+    modalPreviewUrls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+    modalPreviewUrls = [];
+    if ($("resultImgs")) $("resultImgs").innerHTML = "";
+  }
+  var exportCache = AtelierCore.createExportCache(async function (isStale) {
+    var count = state.pages.length;
+    var base = fileBase();
+    var files = [];
+    for (var i = 0; i < count; i++) {
+      if (isStale()) return null;
+      var blob = await renderOnePng(i);
+      if (isStale()) return null;
+      var suf = count > 1 ? "-" + (i + 1) : "";
+      files.push(new File([blob], base + suf + ".png", { type: "image/png" }));
+    }
+    return files;
+  });
+
+  function startExportPrepare() {
+    var snapMeta = {
+      ref: [state.sure, state.a1, state.a2],
+      title: refLabel(state.sure, state.a1, state.a2)
+    };
+    return exportCache.prepare(snapMeta).then(function (res) {
+      if ($("modal").classList.contains("open") && res.gen === exportCache.getGen() && res.status !== "stale") {
+        setModalExportState(res);
       }
-      return true;
-    } catch (e) { toast("Oluşturulamadı: " + (e && e.message ? e.message : e)); return false; }
-  }
-  async function ensureFiles() { return lastFiles.length ? true : await buildFiles(); }
-  async function doExport() { if (await buildFiles()) showResult(); }
-  function showResult() {
-    var w = $("resultImgs"); w.innerHTML = "";
-    lastFiles.forEach(function (f) {
-      var img = document.createElement("img");
-      img.className = "result-img"; img.alt = f.name; img.src = URL.createObjectURL(f);
-      w.appendChild(img);
+      return res;
     });
-    $("modalSub").textContent = lastFiles.length > 1 ? lastFiles.length + " kart üretildi." : "Paylaşmaya hazır PNG.";
-    var touch = matchMedia("(pointer: coarse)").matches;
-    $("saveHint").textContent = touch
-      ? "Platform tuşu → paylaşım ekranı (gönderi / durum / hikâye). Ya da görsele basılı tutup “Görseli indir”."
-      : "Platform tuşu görseli panoya kopyalar ve siteyi açar. “İndir” dosyayı kaydeder.";
-    $("modal").classList.add("open");
   }
+
+  function invalidateAndScheduleExport() {
+    exportCache.invalidate();
+    activeModalEntry = null;
+    clearTimeout(bgExportTimer);
+    if (!hydrated || !state.pages.length) return;
+    if ($("modal").classList.contains("open")) {
+      setModalExportState({ status: "loading" });
+      startExportPrepare();
+      return;
+    }
+    if (isResizingCard || (document.visibilityState && document.visibilityState === "hidden")) return;
+    bgExportTimer = setTimeout(function () {
+      if (!hydrated || isResizingCard || !state.pages.length) return;
+      startExportPrepare();
+    }, 450);
+  }
+
+  function isNative() { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); }
+  function isMobileBrowser() {
+    if (isNative()) return false;
+    var coarse = false;
+    try { coarse = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches; } catch (e) {}
+    return coarse || ((navigator.maxTouchPoints || 0) > 0 && window.innerWidth <= 900);
+  }
+
+  function setModalExportState(entry) {
+    activeModalEntry = entry && entry.status === "ready" ? entry : null;
+    clearModalPreviews();
+    var statusEl = $("exportStatus"), statusTxt = $("exportStatusText"), retryBtn = $("exportRetry");
+    var ready = !!(entry && entry.status === "ready" && entry.files && entry.files.length > 0);
+    var err = !!(entry && entry.status === "error");
+    var btns = document.querySelectorAll("#modal [data-share], #mCopy, #mDownload");
+    Array.prototype.forEach.call(btns, function (b) {
+      b.disabled = !ready;
+      b.setAttribute("aria-disabled", String(!ready));
+    });
+    var mobileHint = isNative() || isMobileBrowser();
+    if (ready) {
+      statusEl.hidden = true; statusEl.classList.remove("error"); retryBtn.hidden = true;
+      var w = $("resultImgs");
+      entry.files.forEach(function (f) {
+        var img = document.createElement("img");
+        var u = URL.createObjectURL(f);
+        modalPreviewUrls.push(u);
+        img.className = "result-img"; img.alt = f.name; img.src = u;
+        w.appendChild(img);
+      });
+      $("modalTitle").textContent = "Kart hazır";
+      $("modalSub").textContent = entry.files.length > 1 ? entry.files.length + " kart paylaşmaya hazır." : "Paylaşmaya hazır PNG.";
+      $("saveHint").textContent = mobileHint
+        ? "Platform düğmeleri telefonun paylaşım ekranını açar; açılan sistem listesinden WhatsApp, Telegram vb. hedef uygulamayı seçebilirsiniz. Destek yoksa “İndir”i kullanın."
+        : "Platform düğmesi görseli panoya kopyalar ve siteyi açar. “İndir” dosyayı kaydeder.";
+    } else if (err) {
+      statusEl.hidden = false; statusEl.classList.add("error"); retryBtn.hidden = false;
+      var msg = entry.error && entry.error.message ? entry.error.message : String(entry.error || "Bilinmeyen hata");
+      $("modalTitle").textContent = "Kart oluşturulamadı";
+      $("modalSub").textContent = "PNG hazırlanırken bir hata oluştu.";
+      statusTxt.textContent = "Oluşturulamadı: " + msg;
+      $("saveHint").textContent = "Tekrar denemek için “Yeniden dene” düğmesine dokunun.";
+    } else {
+      statusEl.hidden = false; statusEl.classList.remove("error"); retryBtn.hidden = true;
+      $("modalTitle").textContent = "Kart hazırlanıyor…";
+      $("modalSub").textContent = "2× çözünürlüklü PNG oluşturuluyor, lütfen bekleyin…";
+      statusTxt.textContent = "Görsel hazırlanıyor… Hazır olunca paylaşım düğmeleri açılır.";
+      $("saveHint").textContent = mobileHint
+        ? "Görsel hazır olduğunda platform düğmeleri işletim sisteminin paylaşım ekranını açar."
+        : "Görsel hazır olduğunda paylaşabilir, kopyalayabilir veya indirebilirsiniz.";
+    }
+  }
+
+  function doExport() {
+    clearTimeout(bgExportTimer);
+    $("modal").classList.add("open");
+    var cur = exportCache.getState();
+    if (cur.gen === exportCache.getGen() && cur.status === "ready" && cur.files) {
+      setModalExportState(cur);
+      return;
+    }
+    if (cur.gen === exportCache.getGen() && cur.status === "loading") {
+      setModalExportState(cur);
+      return;
+    }
+    setModalExportState({ status: "loading" });
+    startExportPrepare();
+  }
+
   var SHARE_URLS = { whatsapp: "https://web.whatsapp.com/", telegram: "https://web.telegram.org/", instagram: "https://www.instagram.com/", x: "https://x.com/compose/post", facebook: "https://www.facebook.com/" };
   var SHARE_LABEL = { whatsapp: "WhatsApp", telegram: "Telegram", instagram: "Instagram", x: "X", facebook: "Facebook", more: "" };
-  /* Android uygulaması (Capacitor): WebView'da navigator.share yok -> yerel paylaşım ekranı */
-  function isNative() { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); }
   function blobToB64(b) { return new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { res(String(fr.result).split(",")[1]); }; fr.onerror = rej; fr.readAsDataURL(b); }); }
-  async function nativeShare() {
+  async function nativeShare(files, snapTitle, snapRef) {
     var P = window.Capacitor.Plugins, uris = [];
-    for (var i = 0; i < lastFiles.length; i++) {
-      var r = await P.Filesystem.writeFile({ path: lastFiles[i].name, data: await blobToB64(lastFiles[i]), directory: "CACHE" });
-      uris.push(r.uri);
+    try {
+      for (var i = 0; i < files.length; i++) {
+        var r = await P.Filesystem.writeFile({ path: files[i].name, data: await blobToB64(files[i]), directory: "CACHE" });
+        uris.push(r.uri);
+      }
+      await P.Share.share({ title: snapTitle, files: uris, dialogTitle: "Kartı paylaş / kaydet" });
+      markShared(snapRef);
+    } catch (e) {
+      if (!(e && /cancel/i.test(String(e.message || e)))) toast("Paylaşılamadı: " + (e && e.message || e));
     }
-    try { await P.Share.share({ title: refLabel(state.sure, state.a1, state.a2), files: uris, dialogTitle: "Kartı paylaş / kaydet" }); markShared(); }
-    catch (e) { if (!(e && /cancel/i.test(String(e.message || e)))) toast("Paylaşılamadı: " + (e && e.message || e)); }
   }
-  async function share(platform) {
-    if (!(await ensureFiles())) return;
-    if (isNative()) { await nativeShare(); return; }
-    if (platform === "whatsapp") {
-      if (lastFiles.length > 1) {
-        // Çok kart → tümünü indir, WhatsApp Web'i aç, kullanıcı sürüklesin
-        $("modal").classList.remove("open");
-        await downloadFiles();
-        try { window.open("https://web.whatsapp.com/", "_blank"); } catch (e) {}
-        toast("Kartlar indirildi. WhatsApp sohbetine sürükleyin."); markShared();
+  async function desktopShare(platform, snap) {
+    var files = snap.files, snapRef = snap.snapshot.ref;
+    if (platform === "whatsapp" && files.length > 1) {
+      $("modal").classList.remove("open");
+      var ok = await downloadFiles(snap);
+      try { window.open("https://web.whatsapp.com/", "_blank", "noopener"); } catch (e) {}
+      if (ok) toast("Kartlar indirildi. WhatsApp sohbetine sürükleyin.");
+      return;
+    }
+    var copied = false;
+    try { await navigator.clipboard.write([new window.ClipboardItem({ "image/png": files[0] })]); copied = true; } catch (e) {}
+    var win = null;
+    try { win = window.open(SHARE_URLS[platform] || "about:blank", "_blank", "noopener"); } catch (e) {}
+    toast(copied ? SHARE_LABEL[platform] + " açıldı — görsel panoda, yeni gönderiye yapıştırın." : SHARE_LABEL[platform] + " açıldı — İndir ile kaydedin.");
+    if (copied || win) markShared(snapRef);
+  }
+  function share(platform) {
+    var snap = activeModalEntry;
+    if (!snap || snap.status !== "ready" || !snap.files || !snap.files.length || snap.gen !== exportCache.getGen()) return;
+    var files = snap.files, snapTitle = snap.snapshot.title, snapRef = snap.snapshot.ref;
+    if (isNative()) { nativeShare(files, snapTitle, snapRef); return; }
+    var canFiles = false;
+    try { canFiles = !!(navigator.share && navigator.canShare && navigator.canShare({ files: files })); } catch (e) {}
+    if (isMobileBrowser()) {
+      if (canFiles) {
+        try {
+          var p = navigator.share({ files: files, title: snapTitle });
+          if (p && typeof p.then === "function") {
+            p.then(function () { markShared(snapRef); }).catch(function (e) {
+              if (e && e.name === "AbortError") { toast("Paylaşım iptal edildi."); return; }
+              toast("Paylaşım açılamadı — aşağıdaki “İndir” düğmesini kullanın.");
+              $("saveHint").textContent = "Doğrudan dosya paylaşımı başarısız oldu. “İndir” düğmesiyle kaydedip uygulamadan paylaşabilirsiniz.";
+            });
+          } else {
+            markShared(snapRef);
+          }
+        } catch (e) {
+          if (!(e && e.name === "AbortError")) {
+            toast("Paylaşım açılamadı — aşağıdaki “İndir” düğmesini kullanın.");
+          }
+        }
       } else {
-        try { await navigator.clipboard.write([new window.ClipboardItem({ "image/png": lastFiles[0] })]); } catch (e) {}
-        try { window.open("https://web.whatsapp.com/", "_blank"); } catch (e) {}
-        toast("WhatsApp açıldı. Ctrl+V yapıştırın."); markShared();
+        toast("Bu tarayıcı doğrudan dosya paylaşımını desteklemiyor — “İndir”i kullanın.");
+        $("saveHint").textContent = "Bu tarayıcı doğrudan dosya paylaşımını desteklemiyor. “İndir” düğmesiyle PNG'yi kaydedip hedef uygulamadan paylaşabilirsiniz.";
       }
       return;
     }
-    var canFiles = navigator.canShare && navigator.canShare({ files: lastFiles });
-    if (platform === "more" || (canFiles && matchMedia("(pointer: coarse)").matches)) {
-      if (canFiles) { try { await navigator.share({ files: lastFiles, title: refLabel(state.sure, state.a1, state.a2) }); markShared(); return; } catch (e) { if (e && e.name === "AbortError") return; } }
-      if (platform === "more") { toast("Bu cihaz doğrudan paylaşımı desteklemiyor — İndir'i kullanın."); return; }
+    if (platform === "more") {
+      if (canFiles) {
+        try {
+          navigator.share({ files: files, title: snapTitle }).then(function () { markShared(snapRef); }).catch(function (e) {
+            if (e && e.name === "AbortError") { toast("Paylaşım iptal edildi."); return; }
+            toast("Paylaşım açılamadı — İndir'i kullanın.");
+          });
+        } catch (e) {}
+        return;
+      }
+      toast("Bu cihaz doğrudan paylaşımı desteklemiyor — İndir'i kullanın.");
+      return;
     }
-    var copied = false;
-    try { await navigator.clipboard.write([new window.ClipboardItem({ "image/png": lastFiles[0] })]); copied = true; } catch (e) {}
-    try { window.open(SHARE_URLS[platform] || "about:blank", "_blank", "noopener"); } catch (e) {}
-    toast(copied ? SHARE_LABEL[platform] + " açıldı — görsel panoda, yeni gönderiye yapıştırın." : SHARE_LABEL[platform] + " açıldı — İndir ile kaydedin.");
-    markShared();
+    desktopShare(platform, snap);
   }
   async function copyImage() {
-    if (!(await ensureFiles())) return;
-    try { await navigator.clipboard.write([new window.ClipboardItem({ "image/png": lastFiles[0] })]); toast("Panoya kopyalandı."); markShared(); }
-    catch (e) { toast("Kopyalanamadı — “İndir” kullanın."); }
+    var snap = activeModalEntry;
+    if (!snap || snap.status !== "ready" || !snap.files || !snap.files.length || snap.gen !== exportCache.getGen()) return;
+    try {
+      await navigator.clipboard.write([new window.ClipboardItem({ "image/png": snap.files[0] })]);
+      toast("Panoya kopyalandı.");
+      markShared(snap.snapshot.ref);
+    } catch (e) {
+      toast("Kopyalanamadı — “İndir” kullanın.");
+    }
   }
-  async function downloadFiles() {
-    if (!(await ensureFiles())) return;
-    if (isNative()) { await nativeShare(); return; }   /* paylaşım ekranından Galeri/Drive'a kaydedilebilir */
+  async function downloadFiles(overrideSnap) {
+    var snap = overrideSnap || activeModalEntry;
+    if (!snap || snap.status !== "ready" || !snap.files || !snap.files.length || snap.gen !== exportCache.getGen()) return false;
+    var files = snap.files, snapTitle = snap.snapshot.title, snapRef = snap.snapshot.ref;
+    if (isNative()) { await nativeShare(files, snapTitle, snapRef); return true; }
     var ns = null; try { ns = await downloadsReady; } catch (e) {}
-    for (var i = 0; i < lastFiles.length; i++) {
-      var f = lastFiles[i];
-      if (ns) { try { await ns.save({ filename: f.name, data: f }); continue; } catch (e) { if (e && e.code === "declined") continue; if (e && e.code === "rate_limited") { toast("Biraz bekleyin."); continue; } } }
-      var a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name;
+    var savedCount = 0;
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i];
+      if (ns) {
+        try { await ns.save({ filename: f.name, data: f }); savedCount++; continue; }
+        catch (e) { if (e && e.code === "declined") continue; if (e && e.code === "rate_limited") { toast("Biraz bekleyin."); continue; } }
+      }
+      var objUrl = URL.createObjectURL(f);
+      var a = document.createElement("a"); a.href = objUrl; a.download = f.name;
       document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function (u) { return function () { try { URL.revokeObjectURL(u); } catch (e) {} }; }(objUrl), 1000);
+      savedCount++;
       await new Promise(function (r) { setTimeout(r, 250); });
     }
-    markShared();
+    if (savedCount > 0) { markShared(snapRef); return true; }
+    return false;
   }
 
   /* ---- UI build ---- */
@@ -1436,32 +1746,157 @@
   function syncMealFontSeg() { try { Array.prototype.forEach.call($("mealFontSeg").querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.font === state.mealFont)); }); } catch(e){} }
   function syncTheme() {
     var d = document.documentElement.getAttribute("data-theme");
-    var dark = d === "dark" || (!d && matchMedia("(prefers-color-scheme: dark)").matches);
+    var prefersDark = typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches;
+    var dark = d === "dark" || (!d && prefersDark);
     $("themeIcon").innerHTML = dark ? "&#9728;" : "&#9790;";
     $("themeTxt").textContent = dark ? "Açık" : "Koyu";
   }
 
   /* ---- events ---- */
-  $("settingsBtn").addEventListener("click", function () { window.scrollTo(0, 0); $("settingsOverlay").classList.add("open"); document.body.classList.add("settings-open"); setTimeout(fitPreview, 50); });
-  $("settingsClose").addEventListener("click", function () { $("settingsOverlay").classList.remove("open"); document.body.classList.remove("settings-open"); setTimeout(fitPreview, 50);  });
-  $("settingsBg").addEventListener("click", function () { $("settingsOverlay").classList.remove("open"); document.body.classList.remove("settings-open"); setTimeout(fitPreview, 50); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { $("settingsOverlay").classList.remove("open"); document.body.classList.remove("settings-open"); setTimeout(fitPreview, 50); } });
+  function openSettings() {
+    if (typeof window.scrollTo === "function") window.scrollTo(0, 0);
+    $("settingsOverlay").classList.add("open");
+    document.documentElement.classList.add("settings-open");
+    document.body.classList.add("settings-open");
+    setTimeout(fitPreview, 50);
+  }
+  function closeSettings() {
+    $("settingsOverlay").classList.remove("open");
+    document.documentElement.classList.remove("settings-open");
+    document.body.classList.remove("settings-open");
+    setTimeout(fitPreview, 50);
+  }
+  $("settingsBtn").addEventListener("click", openSettings);
+  $("settingsClose").addEventListener("click", closeSettings);
+  $("settingsBg").addEventListener("click", closeSettings);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSettings(); });
+
+  (function () {
+    var panel = document.querySelector(".settings-panel");
+    if (!panel) return;
+    var lastY = null;
+    panel.addEventListener("touchstart", function (e) {
+      if (e.touches && e.touches.length === 1) lastY = e.touches[0].clientY;
+      else lastY = null;
+    }, { passive: true });
+    panel.addEventListener("touchmove", function (e) {
+      if (lastY == null || !e.touches || e.touches.length !== 1) return;
+      var curY = e.touches[0].clientY, dy = curY - lastY;
+      lastY = curY;
+      if (e.target && e.target.closest && e.target.closest('input[type="range"]')) return;
+      var ta = e.target && e.target.closest && e.target.closest("textarea");
+      if (ta && ta.scrollHeight > ta.clientHeight) {
+        var atTopTa = ta.scrollTop <= 0 && dy > 0;
+        var atBotTa = ta.scrollTop + ta.clientHeight >= ta.scrollHeight - 1 && dy < 0;
+        if (!atTopTa && !atBotTa) return;
+      }
+      if (e.target && e.target.closest && e.target.closest(".settings-head")) {
+        if (Math.abs(dy) > 0 && e.cancelable) e.preventDefault();
+        return;
+      }
+      var maxScroll = panel.scrollHeight - panel.clientHeight;
+      if (maxScroll <= 0) {
+        if (e.cancelable) e.preventDefault();
+        return;
+      }
+      if ((panel.scrollTop <= 0 && dy > 0) || (panel.scrollTop >= maxScroll - 1 && dy < 0)) {
+        if (e.cancelable) e.preventDefault();
+      }
+    }, { passive: false });
+    panel.addEventListener("touchend", function () { lastY = null; }, { passive: true });
+    panel.addEventListener("touchcancel", function () { lastY = null; }, { passive: true });
+  })();
 
   $("shareBtn").addEventListener("click", doExport);
+  $("exportRetry").addEventListener("click", function () {
+    setModalExportState({ status: "loading" });
+    startExportPrepare();
+  });
 
   $("diceBtn").addEventListener("click", randomPick);
   $("prevBtn").addEventListener("click", function () { stepAyah(-1); });
   $("nextBtn").addEventListener("click", function () { stepAyah(1); });
 
-  ayahStart.addEventListener("change", function () {
-    var a1 = +ayahStart.value, a2 = Math.max(a1, state.a2);
-    loadRef(state.sure, a1, a2);
-  });
-  ayahEnd.addEventListener("change", function () { loadRef(state.sure, state.a1, +ayahEnd.value); });
+  (function () {
+    var sw = null, ptrs = {};
+    function countPtrs() { return Object.keys(ptrs).length; }
+    function isExcluded(target) {
+      if (!target || !target.closest) return true;
+      return !!target.closest(".rz, button, a, input, select, textarea, label, .settings-overlay, .modal");
+    }
+    stage.addEventListener("pointerdown", function (e) {
+      ptrs[e.pointerId] = true;
+      if (countPtrs() > 1 || e.button > 0 || isExcluded(e.target) || document.querySelector(".rz.drag")) {
+        sw = null; return;
+      }
+      sw = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now() };
+    });
+    stage.addEventListener("pointermove", function (e) {
+      if (!sw || sw.id !== e.pointerId) return;
+      if (countPtrs() > 1) { sw = null; return; }
+      var dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+      if (Math.abs(dy) > 18 && Math.abs(dy) > Math.abs(dx) * 1.15) sw = null;
+    });
+    stage.addEventListener("pointerup", function (e) {
+      var activeBefore = countPtrs();
+      delete ptrs[e.pointerId];
+      if (!sw || sw.id !== e.pointerId) return;
+      var s = sw; sw = null;
+      var selTxt = "";
+      try { selTxt = window.getSelection ? String(window.getSelection()).trim() : ""; } catch (x) {}
+      var dir = AtelierCore.evalSwipeGesture({
+        startX: s.x, startY: s.y, endX: e.clientX, endY: e.clientY,
+        durationMs: Date.now() - s.t,
+        activePointers: activeBefore,
+        hasSelection: selTxt.length > 0,
+        cancelled: false,
+        excludedTarget: isExcluded(e.target)
+      });
+      if (dir !== 0) {
+        suppressCardClickUntil = Date.now() + 250;
+        stepAyah(dir);
+      }
+    });
+    function cancelSwipe(e) {
+      delete ptrs[e.pointerId];
+      if (sw && sw.id === e.pointerId) sw = null;
+    }
+    stage.addEventListener("pointercancel", cancelSwipe);
+    stage.addEventListener("lostpointercapture", cancelSwipe);
+  })();
 
-  fSource.addEventListener("input", function () { var p = state.pages[state.sel]; if (p) { p.src = fSource.value; repaintSel(); } });
-  fArabic.addEventListener("input", function () { var p = state.pages[state.sel]; if (p) { p.arabic = fArabic.value; repaintSel(); if (state.auto && !p.manual) autofitSel(); } });
-  fMeal.addEventListener("input", function () { var p = state.pages[state.sel]; if (p) { p.meal = fMeal.value; repaintSel(); if (state.auto && !p.manual) autofitSel(); } });
+  ayahStart.addEventListener("change", function () {
+    var res = AtelierCore.resolveTypedAyah("start", ayahStart.value, state.a1, state.a2, sureCount(state.sure), isSingleUnit());
+    if (res.valid) loadRef(state.sure, res.a1, res.a2);
+  });
+  ayahEnd.addEventListener("change", function () {
+    var res = AtelierCore.resolveTypedAyah("end", ayahEnd.value, state.a1, state.a2, sureCount(state.sure), isSingleUnit());
+    if (res.valid) loadRef(state.sure, res.a1, res.a2);
+  });
+  function wireAyahInput(el, which) {
+    if (!el) return;
+    function commit() {
+      var res = AtelierCore.resolveTypedAyah(which, el.value, state.a1, state.a2, sureCount(state.sure), isSingleUnit());
+      if (!res.valid || (res.a1 === state.a1 && res.a2 === state.a2)) {
+        el.value = String(which === "start" ? state.a1 : state.a2);
+        return;
+      }
+      loadRef(state.sure, res.a1, res.a2);
+      el.value = String(which === "start" ? state.a1 : state.a2);
+    }
+    el.addEventListener("focus", function () { try { el.select(); } catch (e) {} });
+    el.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); commit(); el.blur(); }
+    });
+    el.addEventListener("change", commit);
+    el.addEventListener("blur", commit);
+  }
+  wireAyahInput(ayahStartInput, "start");
+  wireAyahInput(ayahEndInput, "end");
+
+  fSource.addEventListener("input", function () { var p = state.pages[state.sel]; if (p) { p.src = fSource.value; p.customSrc = true; repaintSel(); save(); } });
+  fArabic.addEventListener("input", function () { var p = state.pages[state.sel]; if (p) { p.arabic = fArabic.value; p.customArabic = true; repaintSel(); if (state.auto && !p.manual) autofitSel(); save(); } });
+  fMeal.addEventListener("input", function () { var p = state.pages[state.sel]; if (p) { p.meal = fMeal.value; p.customMeal = true; repaintSel(); if (state.auto && !p.manual) autofitSel(); save(); } });
 
   $("frameSeg").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
@@ -1471,6 +1906,7 @@
   /* ---- kullanıcının yüklediği fontlar (IndexedDB; cihazdan çıkmaz) ---- */
   var FONTDB = "ayet-fontlar";
   function fdb() {
+    if (typeof indexedDB === "undefined") return Promise.reject(new Error("no indexedDB"));
     return new Promise(function (res, rej) {
       var q = indexedDB.open(FONTDB, 1);
       q.onupgradeneeded = function () { q.result.createObjectStore("f", { keyPath: "name" }); };
@@ -1525,6 +1961,7 @@
     });
   }
   function refit() {
+    if (!hydrated || !state.pages.length) return;
     if (state.auto) { var mc = ensureMeasure(); state.pages.forEach(function (p) { if (!p.manual) { paintCard(mc, p); autoFitPage(mc, p); } }); }
     render();
   }
@@ -1603,17 +2040,17 @@
   srcRange.addEventListener("input", function () { manualSet("src", +srcRange.value); });
   authorRange.addEventListener("input", function () {
     state.authorSize = +authorRange.value; DEF.authorSize = state.authorSize;
-    Array.prototype.forEach.call(cardsRow.children, function (el, i) {
-      var pg = state.pages[i]; if (pg && el) paintCard(el, pg);
-    });
-    setNum(authorNum, state.authorSize); save();
+    repaintAll(); syncControls(); save();
   });
+  if ($("authorAuto")) {
+    $("authorAuto").addEventListener("click", function () {
+      state.authorSize = null; DEF.authorSize = null;
+      repaintAll(); syncControls(); save();
+    });
+  }
   pageRange.addEventListener("input", function () {
     state.pageNumSize = +pageRange.value; DEF.pageNumSize = state.pageNumSize;
-    Array.prototype.forEach.call(cardsRow.children, function (el, i) {
-      var pg = state.pages[i]; if (pg && el) paintCard(el, pg);
-    });
-    setNum(pageNum, state.pageNumSize); save();
+    repaintAll(); setNum(pageNum, state.pageNumSize); save();
   });
 
   function numIn(el, fn) {
@@ -1622,9 +2059,12 @@
   numIn(arNum, function (v) { manualSet("ar", v); });
   numIn(trNum, function (v) { manualSet("tr", v); });
   numIn(srcNum, function (v) { manualSet("src", v); });
-  numIn(authorNum, function (v) { state.authorSize = v; DEF.authorSize = v; repaintAll(); authorRange.value = v; save(); });
-  numIn(pageNum, function (v) { state.pageNumSize = v; DEF.pageNumSize = v; repaintAll(); pageRange.value = v; save(); });
-  function repaintAll() { Array.prototype.forEach.call(cardsRow.children, function (el, i) { var pg = state.pages[i]; if (pg && el) paintCard(el, pg); }); }
+  numIn(authorNum, function (v) { state.authorSize = v; DEF.authorSize = v; repaintAll(); syncControls(); save(); });
+  numIn(pageNum, function (v) { state.pageNumSize = v; DEF.pageNumSize = v; repaintAll(); pageRange.value = clamp(v, +pageRange.min, +pageRange.max); save(); });
+  function repaintAll() {
+    Array.prototype.forEach.call(cardsRow.children, function (el, i) { var pg = state.pages[i]; if (pg && el) paintCard(el, pg); });
+    invalidateAndScheduleExport();
+  }
   /* besmele boyutu: tüm kartlar */
   function setBesmele(v) {
     state.besmeleSize = v;
@@ -1650,21 +2090,26 @@
   justFitTgl.addEventListener("change", function () { state.justFit = justFitTgl.checked; repaintAll(); save(); });
   besmeleTgl.addEventListener("change", function () { state.besmele = besmeleTgl.checked; buildPages(); render(); save(); });
 
+  function closeModal() {
+    $("modal").classList.remove("open");
+    clearModalPreviews();
+  }
   document.querySelectorAll("[data-share]").forEach(function (b) { b.addEventListener("click", function () { share(b.dataset.share); }); });
   $("mCopy").addEventListener("click", copyImage);
-  $("mDownload").addEventListener("click", downloadFiles);
-  $("modalClose").addEventListener("click", function () { $("modal").classList.remove("open"); });
-  $("modal").addEventListener("click", function (e) { if (e.target === $("modal")) $("modal").classList.remove("open"); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") $("modal").classList.remove("open"); });
+  $("mDownload").addEventListener("click", function () { downloadFiles(); });
+  $("modalClose").addEventListener("click", closeModal);
+  $("modal").addEventListener("click", function (e) { if (e.target === $("modal")) closeModal(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModal(); });
 
   $("themeBtn").addEventListener("click", function () {
     var cur = document.documentElement.getAttribute("data-theme");
-    var next = cur === "dark" ? "light" : (cur === "light" ? "dark" : (matchMedia("(prefers-color-scheme: dark)").matches ? "light" : "dark"));
+    var prefersDark = typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches;
+    var next = cur === "dark" ? "light" : (cur === "light" ? "dark" : (prefersDark ? "light" : "dark"));
     document.documentElement.setAttribute("data-theme", next);
     syncTheme(); save(); fitPreview();
   });
 
-  new ResizeObserver(fitPreview).observe(stage);
+  if (typeof ResizeObserver === "function") new ResizeObserver(fitPreview).observe(stage);
   window.addEventListener("resize", fitPreview);
   Array.prototype.forEach.call(document.querySelectorAll('input[type="range"], input.num'), function (el) {
     el.addEventListener("wheel", function (e) {
@@ -1675,15 +2120,29 @@
   });
 
   /* ---- meâl düzenleme (ayet başına) ---- */
-  var editDeb;
+  var editDeb = null, editDirty = false;
   function rebuildKeep() {
+    editDirty = false;
     var old = state.pages.slice();
+    var normR = normalizeRange(state.sure, state.a1, state.a2);
+    state.sure = normR.sure; state.a1 = normR.a1; state.a2 = normR.a2;
+    fillAyahSelects();
     buildPages();
     if (old.length === state.pages.length) state.pages.forEach(function (p, i) {
       var o = old[i]; p.ink = o.ink; p.srcInk = o.srcInk;
+      if (o.customSrc) { p.src = o.src; p.customSrc = true; }
+      if (o.customArabic) { p.arabic = o.arabic; p.customArabic = true; }
+      if (o.customMeal) { p.meal = o.meal; p.customMeal = true; }
+      if (o.fixedH) p.fixedH = o.fixedH;
       if (o.manual) { p.manual = true; p.arSize = o.arSize; p.trSize = o.trSize; p.srcSize = o.srcSize; }
+      else if (state.auto && (p.customArabic || p.customMeal)) { fitPage(p); }
     });
     render();
+    save();
+  }
+  function flushMealEdit() {
+    if (editDeb) { clearTimeout(editDeb); editDeb = null; }
+    if (editDirty) rebuildKeep();
   }
   function openMealEdit() {
     var box = $("mealEdits"); box.innerHTML = "";
@@ -1698,37 +2157,42 @@
       ta.addEventListener("input", function () {
         var t = ta.value.trim();
         if (!t || t === orig) delete EDITS[key]; else EDITS[key] = t;
-        mark(); clearTimeout(editDeb); editDeb = setTimeout(rebuildKeep, 450);
+        mark(); editDirty = true; save();
+        clearTimeout(editDeb); editDeb = setTimeout(rebuildKeep, 450);
       });
-      d.querySelector("button").addEventListener("click", function () { delete EDITS[key]; ta.value = orig; mark(); rebuildKeep(); });
+      d.querySelector("button").addEventListener("click", function () { delete EDITS[key]; ta.value = orig; mark(); editDirty = true; rebuildKeep(); });
       box.appendChild(d);
     })(v);
     $("mealModal").classList.add("open");
   }
+  function closeMealEdit() { flushMealEdit(); $("mealModal").classList.remove("open"); }
   $("editBtn").addEventListener("click", openMealEdit);
-  $("mealModalClose").addEventListener("click", function () { $("mealModal").classList.remove("open"); });
-  $("mealDone").addEventListener("click", function () { $("mealModal").classList.remove("open"); });
-  $("mealModal").addEventListener("click", function (e) { if (e.target === $("mealModal")) $("mealModal").classList.remove("open"); });
+  $("mealModalClose").addEventListener("click", closeMealEdit);
+  $("mealDone").addEventListener("click", closeMealEdit);
+  $("mealModal").addEventListener("click", function (e) { if (e.target === $("mealModal")) closeMealEdit(); });
   $("mealRevertAll").addEventListener("click", function () {
     for (var v = state.a1; v <= state.a2; v++) delete EDITS[editKey(state.sure, v)];
-    openMealEdit(); rebuildKeep();
+    editDirty = true; openMealEdit(); rebuildKeep();
   });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") $("mealModal").classList.remove("open"); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMealEdit(); });
+
+  window.addEventListener("pagehide", function () { flushMealEdit(); save(); });
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") { flushMealEdit(); save(); } });
 
   /* ---- init ---- */
   try {
   load();
   $("mealNote").textContent = "Meâl: " + mealName() + ". Paylaşmadan önce metni bir mushaf ile karşılaştırın.";
-  buildSwatches("bgSwatches", BG_SWATCHES, function () { return state.bg; }, function (v) { state.bg = v; state.pages.forEach(function(p,i){ paintCard(cardsRow.children[i], p); }); $("bgSwatches")._refresh(); save(); });
+  buildSwatches("bgSwatches", BG_SWATCHES, function () { return state.bg; }, function (v) { state.bg = v; repaintAll(); $("bgSwatches")._refresh(); save(); });
   buildSwatches("inkSwatches", INK_SWATCHES, function () { var p = state.pages[state.sel]; return p ? p.ink : DEF.ink; }, function (v) { var p = state.pages[state.sel]; if (p) { p.ink = v; DEF.ink = v; repaintSel(); $("inkSwatches")._refresh(); save(); } });
   buildSwatches("srcInkSwatches", SRC_SWATCHES, function () { var p = state.pages[state.sel]; return p ? p.srcInk : DEF.srcInk; }, function (v) { var p = state.pages[state.sel]; if (p) { p.srcInk = v; DEF.srcInk = v; repaintSel(); $("srcInkSwatches")._refresh(); save(); } });
   buildArFontGrid();
   loadCustomFonts().then(function () {
     if (!AR_INFO[state.arFont]) state.arFont = "UthmanicHafs";
     buildArFontGrid();
-    document.fonts.ready.then(refit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
   });
-  buildArFontGrid(); buildFontGrid(); $("mealItalic").checked = state.mealItalic;
+  buildFontGrid(); $("mealItalic").checked = state.mealItalic;
   fillMealSelect(); refreshCatalog();
   syncFrameSeg(); syncSplitSeg(); syncMealFontSeg(); syncTheme();
   $("mealSelect").addEventListener("change", function () {
@@ -1736,10 +2200,13 @@
     toast("Meâl yükleniyor…");
     loadMeal(key).then(function () {
       state.mealKey = key;
+      state._offlineFallback = null;
+      pendingDraft = null;
+      userNavigated = true;
+      hydrated = true;
       $("mealNote").textContent = "Meâl: " + mealName() + ". Paylaşmadan önce metni bir mushaf ile karşılaştırın.";
-      buildPages(); render(); save();
-      if (state._fallback) toast(mealName() + " bu ayet için veride yok; Diyanet meâli kullanıldı.");
-      else toast(mealName());
+      loadRef(state.sure, state.a1, state.a2);
+      if (!state._fallback) toast(mealName());
     }).catch(function () { sel.value = getMealKey(); toast("Meâl yüklenemedi — bağlantıyı kontrol edin."); });
   });
   autoFitTgl.checked = state.auto; spreadTgl.checked = state.spread; compactTgl.checked = state.compact; $("tightRange").value = state.tight || 0; $("tightNum").value = state.tight || 0; justifyTgl.checked = state.justify; justFitTgl.checked = state.justFit; arJustifyTgl.checked = state.arJustify; besmeleTgl.checked = state.besmele;
@@ -1759,17 +2226,48 @@
     state.randDays = Math.min(v, 365); updateRandInfo(); save();
   });
   $("randClear").addEventListener("click", function () { rhSave({}); updateRandInfo(); toast("Rastgele geçmişi temizlendi."); });
-  /* Açılışta: en son PAYLAŞILAN ayet; hiç paylaşım yoksa son bakılan ayet; o da yoksa rastgele. */
-  var startRef = (state.shared && state.shared.length === 3) ? state.shared : (state.last && state.last.length === 3 ? state.last : null);
+
   syncArTextSeg();
-  /* "Türkiye (sade)" metni ilk kartta hazır olsun (Medine metni bir an görünmesin); yüklenemezse Medine'ye dön. */
-  (state.arText === "simple" ? loadArSimple() : Promise.resolve()).catch(function () { state.arText = "uthmani"; syncArTextSeg(); toast("Sade Arapça metin yüklenemedi, Medine yazımı kullanılıyor."); })
-    .then(function () { if (startRef) loadRef(startRef[0], startRef[1], startRef[2]); else randomPick(); fitPreview(); });
-  if (state.mealKey !== Q.defaultMeal && !Q.meals[state.mealKey]) {
-    loadMeal(state.mealKey).then(function () { buildPages(); render(); })
-      .catch(function () { state.mealKey = Q.defaultMeal; $("mealSelect").value = Q.defaultMeal; toast("Kayıtlı meâl yüklenemedi; Diyanet meâline dönüldü."); });
+  var initRef = [state.sure, state.a1, state.a2];
+  var targetMealKey = getMealKey();
+  if (!Q.meals[targetMealKey]) {
+    cardsRow.innerHTML = '<div class="stage-loading">Meâl yükleniyor…</div>';
   }
-  document.fonts.ready.then(function () { if (state.auto) { var mc = ensureMeasure(); state.pages.forEach(function (p) { paintCard(mc, p); autoFitPage(mc, p); }); } render(); });
+  var arReady = (state.arText === "simple" ? loadArSimple() : Promise.resolve())
+    .catch(function () { state.arText = "uthmani"; syncArTextSeg(); toast("Sade Arapça metin yüklenemedi, Medine yazımı kullanılıyor."); });
+  var mealReady = (Q.meals[targetMealKey] ? Promise.resolve(Q.meals[targetMealKey]) : loadMeal(targetMealKey))
+    .then(function () { state._offlineFallback = null; })
+    .catch(function () {
+      state._offlineFallback = targetMealKey;
+      toast(catalogMealName(targetMealKey) + " çevrimdışı yüklenemedi; geçici olarak " + (getMeal().name || "Diyanet") + " gösteriliyor.");
+    });
+
+  Promise.all([arReady, mealReady]).then(function () {
+    hydrated = true;
+    if (!userNavigated) {
+      loadRef(initRef[0], initRef[1], initRef[2], { draft: pendingDraft, fromInit: true });
+    } else {
+      loadRef(state.sure, state.a1, state.a2);
+    }
+    fitPreview();
+  });
+
+  function tryRecoverOfflineMeal() {
+    var wanted = state._offlineFallback;
+    if (!wanted || Q.meals[wanted]) return;
+    loadMeal(wanted).then(function () {
+      if (state.mealKey !== wanted) return;
+      state._offlineFallback = null;
+      $("mealNote").textContent = "Meâl: " + mealName() + ". Paylaşmadan önce metni bir mushaf ile karşılaştırın.";
+      loadRef(state.sure, state.a1, state.a2, { draft: pendingDraft });
+      toast(mealName() + " yüklendi.");
+    }).catch(function () {});
+  }
+  window.addEventListener("online", tryRecoverOfflineMeal);
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { if (hydrated) refit(); });
+  }
   } catch(e) { toast("Başlatma hatası: " + (e.message || e)); console.error(e); }
 
   /* Service Worker (PWA) */

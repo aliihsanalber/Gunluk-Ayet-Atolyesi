@@ -11,8 +11,21 @@
   var VALID_FRAMES = ["none", "simple", "ornate"];
   var VALID_SPLITS = ["auto", "off", "on"];
   var VALID_ARTEXT = ["simple", "uthmani"];
+  var VALID_THEMES = ["sistem", "acik", "koyu", "mavi", "okyanus", "kagit", "karsitlik"];
   var CARD_H_MIN = 720;
   var CARD_H_MAX = 1920;
+  var ZOOM_MIN = 1;
+  var ZOOM_MAX = 4;
+
+  function normalizeTheme(t) {
+    if (typeof t !== "string") return "sistem";
+    var v = t.trim().toLowerCase();
+    if (!v || v === "sistem" || v === "system") return "sistem";
+    if (v === "dark" || v === "koyu") return "koyu";
+    if (v === "light" || v === "acik") return "acik";
+    if (VALID_THEMES.indexOf(v) >= 0) return v;
+    return "sistem";
+  }
 
   function clamp(x, a, b) {
     return Math.max(a, Math.min(b, x));
@@ -313,11 +326,11 @@
       auto: true, spread: true, compact: false, tight: 0,
       justify: false, justFit: true, arJustify: false,
       besmele: true, splitMode: "auto",
-      mealKey: INITIAL_DEFAULT_MEAL, arText: "simple",
+      mealKey: INITIAL_DEFAULT_MEAL, mealChosen: false, arText: "simple",
       arFont: "UthmanicHafs", mealFont: "Lora", mealItalic: true,
       besmeleSize: null, randDays: 30,
       authorSize: null, pageNumSize: 26,
-      ink: "#234B32", srcInk: "#8A6E1A", theme: "",
+      ink: "#234B32", srcInk: "#8A6E1A", theme: "sistem",
       shared: null, edits: {}, draft: null
     };
 
@@ -334,7 +347,9 @@
     });
     if (s.tight != null && isFinite(+s.tight)) out.tight = clamp(Math.round(+s.tight), 0, 100);
     if (VALID_SPLITS.indexOf(s.splitMode) >= 0) out.splitMode = s.splitMode;
+    if (typeof s.mealChosen === "boolean") out.mealChosen = s.mealChosen;
     if (typeof s.mealKey === "string" && s.mealKey.trim()) out.mealKey = s.mealKey.trim();
+    if (!out.mealChosen && out.mealKey === "diyanet") out.mealKey = INITIAL_DEFAULT_MEAL;
     if (VALID_ARTEXT.indexOf(s.arText) >= 0) out.arText = s.arText;
     if (typeof s.arFont === "string" && s.arFont.trim()) out.arFont = s.arFont.trim();
     if (typeof s.mealFont === "string" && s.mealFont.trim()) out.mealFont = s.mealFont.trim();
@@ -344,7 +359,7 @@
     if (s.randDays != null && isFinite(+s.randDays)) out.randDays = clamp(parseInt(s.randDays, 10), 0, 365);
     if (isHexColor(s.ink)) out.ink = s.ink.trim();
     if (isHexColor(s.srcInk)) out.srcInk = s.srcInk.trim();
-    if (s.theme === "dark" || s.theme === "light") out.theme = s.theme;
+    out.theme = normalizeTheme(s.theme);
 
     if (isLegacy) {
       if (s.authorSize != null && s.authorSize !== "" && isFinite(+s.authorSize) && +s.authorSize !== 24 && +s.authorSize >= 6) {
@@ -401,8 +416,9 @@
    * Evaluates horizontal swipe gesture for stage ayah navigation (+1 next, -1 prev, 0 ignore).
    */
   function evalSwipeGesture(g, opts) {
-    if (!g || g.cancelled || g.excludedTarget || g.hasSelection) return 0;
+    if (!g || g.cancelled || g.excludedTarget || g.hasSelection || g.pinched) return 0;
     if ((g.activePointers || 1) > 1) return 0;
+    if (g.zoom != null && +g.zoom > 1.001) return 0;
     var o = opts || {};
     var minDist = o.minDistance != null ? o.minDistance : 54;
     var ratio = o.dominanceRatio != null ? o.dominanceRatio : 1.5;
@@ -500,14 +516,79 @@
     return { invalidate: invalidate, prepare: prepare, getState: getState, getGen: getGen };
   }
 
+  function clampZoom(z) {
+    if (z == null || z === "" || !isFinite(+z)) return ZOOM_MIN;
+    return clamp(+z, ZOOM_MIN, ZOOM_MAX);
+  }
+
+  /**
+   * Computes stage pan bounds so zoomed card content cannot disappear off-screen.
+   */
+  function computePanBounds(stageW, stageH, contentW, contentH, baseScale, zoom) {
+    var z = clampZoom(zoom);
+    if (z <= 1.001) return { maxX: 0, maxY: 0 };
+    var s = isFinite(+baseScale) && +baseScale > 0 ? +baseScale : 0.3;
+    var eff = s * z;
+    var sw = Math.max(0, +stageW || 0);
+    var sh = Math.max(0, +stageH || 0);
+    var visW = Math.max(0, (+contentW || 0) * eff);
+    var visH = Math.max(0, (+contentH || 0) * eff);
+    return {
+      maxX: Math.max(0, (visW - sw) / 2),
+      maxY: Math.max(0, (visH - sh) / 2)
+    };
+  }
+
+  function clampPan(panX, panY, bounds) {
+    var bx = bounds && isFinite(+bounds.maxX) ? Math.max(0, +bounds.maxX) : 0;
+    var by = bounds && isFinite(+bounds.maxY) ? Math.max(0, +bounds.maxY) : 0;
+    var x = isFinite(+panX) ? +panX : 0;
+    var y = isFinite(+panY) ? +panY : 0;
+    return {
+      x: clamp(x, -bx, bx),
+      y: clamp(y, -by, by)
+    };
+  }
+
+  /**
+   * Computes clamped zoom and pan keeping the two-finger pinch midpoint anchored.
+   */
+  function computePinchTransform(opts) {
+    var o = opts || {};
+    var zoom0 = clampZoom(o.zoom0);
+    var panX0 = isFinite(+o.panX0) ? +o.panX0 : 0;
+    var panY0 = isFinite(+o.panY0) ? +o.panY0 : 0;
+    var dist0 = +o.dist0;
+    var dist1 = +o.dist1;
+    var ratio = (isFinite(dist0) && dist0 > 0 && isFinite(dist1) && dist1 > 0) ? (dist1 / dist0) : 1;
+    var zoom1 = clampZoom(zoom0 * ratio);
+    if (zoom1 <= 1.001) {
+      return { zoom: 1, panX: 0, panY: 0 };
+    }
+    var actualRatio = zoom1 / zoom0;
+    var mx0 = isFinite(+o.midRelX0) ? +o.midRelX0 : 0;
+    var my0 = isFinite(+o.midRelY0) ? +o.midRelY0 : 0;
+    var mx1 = isFinite(+o.midRelX1) ? +o.midRelX1 : mx0;
+    var my1 = isFinite(+o.midRelY1) ? +o.midRelY1 : my0;
+    var rawX = mx1 - (mx0 - panX0) * actualRatio;
+    var rawY = my1 - (my0 - panY0) * actualRatio;
+    var bounds = computePanBounds(o.stageW, o.stageH, o.contentW, o.contentH, o.baseScale, zoom1);
+    var clamped = clampPan(rawX, rawY, bounds);
+    return { zoom: zoom1, panX: clamped.x, panY: clamped.y };
+  }
+
   return {
     INITIAL_DEFAULT_MEAL: INITIAL_DEFAULT_MEAL,
     SCHEMA_VERSION: SCHEMA_VERSION,
     DRAFT_VERSION: DRAFT_VERSION,
+    VALID_THEMES: VALID_THEMES,
     CARD_H_MIN: CARD_H_MIN,
     CARD_H_MAX: CARD_H_MAX,
+    ZOOM_MIN: ZOOM_MIN,
+    ZOOM_MAX: ZOOM_MAX,
     clamp: clamp,
     isHexColor: isHexColor,
+    normalizeTheme: normalizeTheme,
     computeAuthorSize: computeAuthorSize,
     mealGroup: mealGroup,
     normalizeRange: normalizeRange,
@@ -520,6 +601,10 @@
     isDraftMatch: isDraftMatch,
     parseStoredState: parseStoredState,
     evalSwipeGesture: evalSwipeGesture,
+    clampZoom: clampZoom,
+    computePanBounds: computePanBounds,
+    clampPan: clampPan,
+    computePinchTransform: computePinchTransform,
     pickFontFaces: pickFontFaces,
     createExportCache: createExportCache
   };

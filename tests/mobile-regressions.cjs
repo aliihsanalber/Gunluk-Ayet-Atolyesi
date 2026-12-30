@@ -93,6 +93,9 @@ function createDomEnv(options = {}) {
   const toasts = [];
   const activeTimers = new Set();
   let coarsePointer = !!options.coarsePointer;
+  let prefersDark = !!options.prefersDark;
+  const darkMediaListeners = [];
+  const resizeObservers = [];
   let shareImpl = options.shareImpl || null;
   let canShareImpl = options.canShareImpl || null;
   let toBlobImpl = options.toBlobImpl || (async () => new Blob(["png"], { type: "image/png" }));
@@ -404,7 +407,7 @@ function createDomEnv(options = {}) {
       this._listeners.get(type).push(fn);
     }
     dispatchEvent(evt) {
-      const bubbleDefault = evt.type === "click" || evt.type === "input" || evt.type === "change" || evt.type === "keydown" || evt.type.startsWith("pointer") || evt.type.startsWith("touch");
+      const bubbleDefault = evt.type === "click" || evt.type === "dblclick" || evt.type === "input" || evt.type === "change" || evt.type === "keydown" || evt.type.startsWith("pointer") || evt.type.startsWith("touch");
       const e = Object.assign({
         target: this,
         currentTarget: this,
@@ -504,7 +507,7 @@ function createDomEnv(options = {}) {
   rootEl.appendChild(headEl);
   rootEl.appendChild(bodyEl);
 
-  const selectIds = new Set(["ayahStart", "ayahEnd", "mealSelect"]);
+  const selectIds = new Set(["ayahStart", "ayahEnd", "mealSelect", "themeSelect"]);
   const ids = [
     "qdata", "stage", "cardsRow", "sureInput", "sureList", "ayahStart", "ayahEnd",
     "ayahStartInput", "ayahEndInput", "fSource", "fArabic", "fMeal",
@@ -516,7 +519,7 @@ function createDomEnv(options = {}) {
     "bgSwatches", "inkSwatches", "srcInkSwatches", "besAuto", "authorAuto",
     "arFontSeg", "mealFontSeg", "frameSeg", "splitSeg", "arTextSeg", "arFontUpload", "arFontFile", "mealItalic",
     "settingsOverlay", "settingsBtn", "settingsClose", "settingsBg",
-    "shareBtn", "themeBtn", "themeIcon", "themeTxt",
+    "shareBtn", "themeSelect", "themeIcon",
     "diceBtn", "prevBtn", "nextBtn", "editBtn",
     "randDays", "randInfo", "randClear",
     "modal", "modalTitle", "modalSub", "exportStatus", "exportStatusText", "exportRetry",
@@ -541,6 +544,7 @@ function createDomEnv(options = {}) {
   byId.get("frameSeg").innerHTML = '<button data-frame="none"></button><button data-frame="simple"></button><button data-frame="ornate"></button>';
   byId.get("splitSeg").innerHTML = '<button data-split="auto"></button><button data-split="off"></button><button data-split="on"></button>';
   byId.get("arTextSeg").innerHTML = '<button data-artext="simple"></button><button data-artext="uthmani"></button>';
+  byId.get("themeSelect").innerHTML = '<option value="sistem">Sistem</option><option value="acik">Gündüz</option><option value="koyu">Gece</option><option value="mavi">Mavi</option><option value="okyanus">Okyanus</option><option value="kagit">Kâğıt</option><option value="karsitlik">Yüksek karşıtlık</option>';
   byId.get("autoFit").checked = true;
   byId.get("spreadTgl").checked = true;
   byId.get("besmeleTgl").checked = true;
@@ -624,9 +628,19 @@ function createDomEnv(options = {}) {
       removeItem: (k) => { store.delete(k); }
     },
     fetch: (url) => defaultFetch(url),
-    matchMedia: (q) => ({
-      matches: q.includes("pointer: coarse") ? coarsePointer : false
-    }),
+    matchMedia: (q) => {
+      if (q.includes("prefers-color-scheme: dark")) {
+        return {
+          matches: prefersDark,
+          addEventListener: (ev, fn) => { if (ev === "change") darkMediaListeners.push(fn); }
+        };
+      }
+      return { matches: q.includes("pointer: coarse") ? coarsePointer : false };
+    },
+    ResizeObserver: function MockResizeObserver(cb) {
+      this.observe = (target) => { resizeObservers.push({ cb, target }); };
+      this.disconnect = () => {};
+    },
     getComputedStyle: (el) => {
       if (el.classList && el.classList.contains("card-inner")) {
         return { paddingTop: "292", paddingBottom: "300", paddingLeft: "150", paddingRight: "150" };
@@ -687,6 +701,13 @@ function createDomEnv(options = {}) {
       coarsePointer = !!v;
       sandbox.navigator.maxTouchPoints = v ? 5 : 0;
       sandbox.innerWidth = v ? 375 : 1280;
+    },
+    setPrefersDark: (v) => {
+      prefersDark = !!v;
+      darkMediaListeners.forEach((fn) => fn({ matches: prefersDark }));
+    },
+    triggerResizeObserver: () => {
+      resizeObservers.forEach((o) => o.cb([{ target: o.target }]));
     },
     setShareImpl: (fn) => { shareImpl = fn; },
     setCanShareImpl: (fn) => { canShareImpl = fn; },
@@ -1137,8 +1158,232 @@ test("PNG'ye yalnız kartta kullanılan font yüzleri gömülür", () => {
   assert.ok(got[0].includes("a.woff2") && got[1].includes("UthmanicHafs"));
 });
 
+test("Meâl göçü: mealChosen yoksa diyanet -> diyanetisleriyeni, diğer meâl ve düzenlemeler korunur", () => {
+  const sureCount = () => 286;
+
+  // v4 ve v5: mealChosen yok/false + diyanet -> INITIAL_DEFAULT_MEAL
+  const v4Diyanet = core.parseStoredState(null, JSON.stringify({
+    mealKey: "diyanet",
+    theme: "dark",
+    edits: { "diyanet|2|255": "Eski Diyanet düzenlemesi" }
+  }), sureCount);
+  assert.equal(v4Diyanet.mealKey, "diyanetisleriyeni");
+  assert.equal(v4Diyanet.mealChosen, false);
+  assert.equal(v4Diyanet.theme, "koyu");
+  assert.equal(v4Diyanet.edits["diyanet|2|255"], "Eski Diyanet düzenlemesi");
+
+  const v5Diyanet = core.parseStoredState(JSON.stringify({
+    v: 5,
+    mealKey: "diyanet",
+    mealChosen: false,
+    theme: "light",
+    edits: { "diyanet|2|255": "V5 Diyanet düzenlemesi" },
+    draft: { v: 1, ref: [2, 255, 255], mealKey: "diyanet", sel: 0, pages: [{ manual: true, arSize: 70, trSize: 40, srcSize: 38 }] }
+  }), null, sureCount);
+  assert.equal(v5Diyanet.mealKey, "diyanetisleriyeni");
+  assert.equal(v5Diyanet.mealChosen, false);
+  assert.equal(v5Diyanet.theme, "acik");
+  assert.equal(v5Diyanet.edits["diyanet|2|255"], "V5 Diyanet düzenlemesi");
+  assert.equal(core.isDraftMatch(v5Diyanet.draft, 2, 255, 255, v5Diyanet.mealKey), false);
+
+  // mealChosen true ise diyanet korunur
+  const v5Chosen = core.parseStoredState(JSON.stringify({
+    v: 5,
+    mealKey: "diyanet",
+    mealChosen: true,
+    theme: "mavi"
+  }), null, sureCount);
+  assert.equal(v5Chosen.mealKey, "diyanet");
+  assert.equal(v5Chosen.mealChosen, true);
+  assert.equal(v5Chosen.theme, "mavi");
+
+  // Başka meâle dokunulmaz
+  const v4Other = core.parseStoredState(null, JSON.stringify({ mealKey: "elmalili" }), sureCount);
+  assert.equal(v4Other.mealKey, "elmalili");
+  assert.equal(v4Other.mealChosen, false);
+  assert.equal(v4Other.theme, "sistem");
+});
+
+test("Tema eşleme ve yakınlaştırma/pan sınırlama saf fonksiyonları", () => {
+  assert.equal(core.normalizeTheme("dark"), "koyu");
+  assert.equal(core.normalizeTheme("light"), "acik");
+  assert.equal(core.normalizeTheme(""), "sistem");
+  assert.equal(core.normalizeTheme("bilinmeyen"), "sistem");
+  ["sistem", "acik", "koyu", "mavi", "okyanus", "kagit", "karsitlik"].forEach((t) => {
+    assert.equal(core.normalizeTheme(t), t);
+  });
+
+  assert.equal(core.clampZoom(0.4), 1);
+  assert.equal(core.clampZoom(9), 4);
+  assert.equal(core.clampZoom("x"), 1);
+  assert.equal(core.clampZoom(2.5), 2.5);
+
+  const b1 = core.computePanBounds(800, 1200, 1080, 1920, 0.5, 1);
+  assert.deepEqual(b1, { maxX: 0, maxY: 0 });
+  const b2 = core.computePanBounds(800, 1200, 1080, 1920, 0.5, 2);
+  assert.deepEqual(b2, { maxX: 140, maxY: 360 });
+  assert.deepEqual(core.clampPan(999, -999, b2), { x: 140, y: -360 });
+
+  // Pinch orta noktası sabit kalır
+  const res = core.computePinchTransform({
+    zoom0: 1, panX0: 0, panY0: 0, baseScale: 0.5,
+    midRelX0: 80, midRelY0: -120, midRelX1: 80, midRelY1: -120,
+    dist0: 100, dist1: 200,
+    stageW: 800, stageH: 1200, contentW: 1080, contentH: 1920
+  });
+  assert.equal(res.zoom, 2);
+  assert.equal(res.panX, -80);
+  assert.equal(res.panY, 120);
+
+  // Yakınlaşmışken veya pinch sonrası swipe kapalı
+  assert.equal(core.evalSwipeGesture({ startX: 200, startY: 100, endX: 100, endY: 100, durationMs: 150, zoom: 1.5 }), 0);
+  assert.equal(core.evalSwipeGesture({ startX: 200, startY: 100, endX: 100, endY: 100, durationMs: 150, pinched: true }), 0);
+});
+
+test("VM: Meâl göçü, mealChosen kalıcılığı ve düzenlemelerin korunması", async (t) => {
+  const env1 = createDomEnv({
+    storage: {
+      "gunun-ayeti-atolyesi.v5": JSON.stringify({
+        v: 5,
+        mealKey: "diyanet",
+        last: [2, 255, 255],
+        edits: { "diyanet|2|255": "Eski Diyanet el yazısı" },
+        draft: { v: 1, ref: [2, 255, 255], mealKey: "diyanet", sel: 0, pages: [{ manual: true, arSize: 64, trSize: 40, srcSize: 36 }] }
+      })
+    }
+  });
+  t.after(() => env1.cleanup());
+  await env1.flush();
+
+  assert.equal(env1.byId.get("mealSelect").value, "diyanetisleriyeni");
+  const card = env1.byId.get("cardsRow").children[0];
+  assert.ok(card.querySelector(".c-meal").textContent.includes("Yeni 2:255"));
+  assert.notEqual(card.style.getPropertyValue("--arabic-size"), "64px");
+
+  const savedAfterMigration = JSON.parse(env1.store.get("gunun-ayeti-atolyesi.v5"));
+  assert.equal(savedAfterMigration.mealChosen, false);
+  assert.equal(savedAfterMigration.edits["diyanet|2|255"], "Eski Diyanet el yazısı");
+
+  // Kullanıcı mealSelect'ten diyanet seçerse mealChosen true olur ve korunur
+  env1.byId.get("mealSelect").value = "diyanet";
+  env1.byId.get("mealSelect").dispatchEvent({ type: "change" });
+  await env1.flush();
+
+  const savedChosen = JSON.parse(env1.store.get("gunun-ayeti-atolyesi.v5"));
+  assert.equal(savedChosen.mealChosen, true);
+  assert.equal(savedChosen.mealKey, "diyanet");
+
+  const env2 = createDomEnv({ storage: Object.fromEntries(env1.store.entries()) });
+  t.after(() => env2.cleanup());
+  await env2.flush();
+  assert.equal(env2.byId.get("mealSelect").value, "diyanet");
+  assert.ok(env2.byId.get("cardsRow").children[0].querySelector(".c-meal").textContent.includes("Eski Diyanet el yazısı"));
+});
+
+test("VM: Tema eşleme, kalıcılık, sistem tercihi takibi ve kart rengi bağımsızlığı", async (t) => {
+  const env = createDomEnv({
+    prefersDark: false,
+    storage: {
+      "gunun-ayeti-atolyesi.v4": JSON.stringify({ theme: "dark" })
+    }
+  });
+  t.after(() => env.cleanup());
+  await env.flush();
+
+  assert.equal(env.doc.documentElement.getAttribute("data-theme"), "koyu");
+  assert.equal(env.byId.get("themeSelect").value, "koyu");
+
+  env.byId.get("themeSelect").value = "okyanus";
+  env.byId.get("themeSelect").dispatchEvent({ type: "change" });
+  await env.flush();
+  assert.equal(env.doc.documentElement.getAttribute("data-theme"), "okyanus");
+  assert.equal(JSON.parse(env.store.get("gunun-ayeti-atolyesi.v5")).theme, "okyanus");
+  assert.equal(env.byId.get("cardsRow").children[0].style.getPropertyValue("--card-bg"), "#F4ECE0");
+
+  // Sistem modunda OS tercihi değişimini izler
+  env.byId.get("themeSelect").value = "sistem";
+  env.byId.get("themeSelect").dispatchEvent({ type: "change" });
+  await env.flush();
+  env.setPrefersDark(true);
+  assert.equal(env.doc.documentElement.getAttribute("data-theme"), "sistem");
+  assert.equal(JSON.parse(env.store.get("gunun-ayeti-atolyesi.v5")).theme, "sistem");
+
+  // Açık kaynakta özel kurum adı geçmez
+  assert.equal(/kaski/i.test(SRC_HTML), false);
+  assert.equal(/kaski/i.test(CORE_JS), false);
+});
+
+test("VM: Panoda pinch yakınlaştırma, pan, çift dokunma, swipe engeli ve .rz tutamaç uyumu", async (t) => {
+  const env = createDomEnv();
+  t.after(() => env.cleanup());
+  await env.flush();
+
+  const stage = env.byId.get("stage");
+  const cardsRow = env.byId.get("cardsRow");
+  const baseScale = parseFloat(cardsRow.style.getPropertyValue("--preview-scale"));
+  assert.ok(baseScale > 0 && baseScale < 1);
+
+  // 2 parmak pinch -> 2x yakınlaştır
+  stage.dispatchEvent({ type: "pointerdown", pointerId: 1, button: 0, clientX: 350, clientY: 600, target: stage });
+  stage.dispatchEvent({ type: "pointerdown", pointerId: 2, button: 0, clientX: 450, clientY: 600, target: stage });
+  stage.dispatchEvent({ type: "pointermove", pointerId: 1, clientX: 300, clientY: 600, target: stage });
+  stage.dispatchEvent({ type: "pointermove", pointerId: 2, clientX: 500, clientY: 600, target: stage });
+  stage.dispatchEvent({ type: "pointerup", pointerId: 2, clientX: 500, clientY: 600, target: stage });
+  // Pinch sonrası kalan parmağı sürükleyip bırakmak swipe tetiklememeli
+  stage.dispatchEvent({ type: "pointermove", pointerId: 1, clientX: 120, clientY: 600, target: stage });
+  stage.dispatchEvent({ type: "pointerup", pointerId: 1, clientX: 120, clientY: 600, target: stage });
+  await env.flush();
+
+  const zoomedScale = parseFloat(cardsRow.style.getPropertyValue("--preview-scale"));
+  assert.ok(Math.abs(zoomedScale - baseScale * 2) < 0.01);
+  assert.ok(stage.classList.contains("zoomed"));
+  assert.equal(env.byId.get("ayahStartInput").value, "255");
+
+  // ResizeObserver zoom'u sıfırlamamalı
+  env.triggerResizeObserver();
+  await env.flush();
+  assert.ok(stage.classList.contains("zoomed"));
+
+  // Yakınlaşmışken yatay kaydırma pan yapar, ayet değiştirmez
+  stage.dispatchEvent({ type: "pointerdown", pointerId: 3, button: 0, clientX: 400, clientY: 600, target: stage });
+  stage.dispatchEvent({ type: "pointermove", pointerId: 3, clientX: 250, clientY: 560, target: stage });
+  stage.dispatchEvent({ type: "pointerup", pointerId: 3, clientX: 250, clientY: 560, target: stage });
+  await env.flush();
+  assert.equal(env.byId.get("ayahStartInput").value, "255");
+  assert.notEqual(cardsRow.style.getPropertyValue("--pan-x"), "0.0px");
+
+  // Yakınlaşmışken .rz sürükleme güncel ölçeği kullanır
+  const card = cardsRow.children[0];
+  const rzBot = card.querySelector(".rz-b");
+  rzBot.dispatchEvent({ type: "pointerdown", pointerId: 4, button: 0, clientX: 400, clientY: 900, target: rzBot });
+  rzBot.dispatchEvent({ type: "pointermove", pointerId: 4, clientX: 400, clientY: 850, target: rzBot });
+  rzBot.dispatchEvent({ type: "pointerup", pointerId: 4, clientX: 400, clientY: 850, target: rzBot });
+  await env.flush();
+  const hAfterRz = parseInt(card.style.getPropertyValue("--card-h"), 10);
+  assert.ok(hAfterRz < 1920);
+  assert.ok(stage.classList.contains("zoomed"));
+
+  // Çift dokunma / dblclick 1x'e döndürür
+  stage.dispatchEvent({ type: "dblclick", target: stage });
+  await env.flush();
+  assert.equal(stage.classList.contains("zoomed"), false);
+  assert.equal(cardsRow.style.getPropertyValue("--pan-x"), "0.0px");
+
+  // Tekrar yakınlaştırıp ayet değiştirince 1x'e döner
+  stage.dispatchEvent({ type: "pointerdown", pointerId: 5, button: 0, clientX: 350, clientY: 600, target: stage });
+  stage.dispatchEvent({ type: "pointerdown", pointerId: 6, button: 0, clientX: 450, clientY: 600, target: stage });
+  stage.dispatchEvent({ type: "pointermove", pointerId: 6, clientX: 550, clientY: 600, target: stage });
+  stage.dispatchEvent({ type: "pointerup", pointerId: 6, clientX: 550, clientY: 600, target: stage });
+  stage.dispatchEvent({ type: "pointerup", pointerId: 5, clientX: 350, clientY: 600, target: stage });
+  assert.ok(stage.classList.contains("zoomed"));
+  env.byId.get("nextBtn").click();
+  await env.flush();
+  assert.equal(stage.classList.contains("zoomed"), false);
+  assert.equal(env.byId.get("ayahStartInput").value, "256");
+});
+
 test("SW ve build/mkdata statik kontrat kontrolleri", () => {
-  assert.match(SW_JS, /ayet-atolyesi-v3/);
+  assert.match(SW_JS, /ayet-atolyesi-v4/);
   assert.match(SW_JS, /req\.mode === 'navigate'/);
   assert.match(MKDATA_JS, /const DEFAULT = 'diyanetisleriyeni'/);
   assert.match(BUILD_JS, /@@CORE_JS@@/);

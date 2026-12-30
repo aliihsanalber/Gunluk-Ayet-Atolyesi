@@ -8,6 +8,25 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<script>
+(function () {
+  try {
+    var r = localStorage.getItem("gunun-ayeti-atolyesi.v5") || localStorage.getItem("gunun-ayeti-atolyesi.v4");
+    var t = "";
+    if (r) {
+      var s = JSON.parse(r);
+      if (s && typeof s.theme === "string") t = s.theme.trim().toLowerCase();
+    }
+    var map = {
+      "": "sistem", sistem: "sistem", system: "sistem",
+      dark: "koyu", koyu: "koyu",
+      light: "acik", acik: "acik",
+      mavi: "mavi", okyanus: "okyanus", kagit: "kagit", karsitlik: "karsitlik"
+    };
+    document.documentElement.setAttribute("data-theme", map[t] || "sistem");
+  } catch (e) {}
+})();
+</script>
 
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Karla:wght@400;500;600;700&family=Lora:ital,wght@0,500;1,500&family=Noto+Naskh+Arabic:wght@400;500&family=Amiri+Quran&family=Scheherazade+New:wght@400;500&family=Lateef:wght@400;500&family=Inter:wght@300;400;500;600;700&family=DM+Sans:opsz,wght@9..40,300;9..40,500;9..40,700&family=Plus+Jakarta+Sans:wght@300;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Sora:wght@300;400;500;600;700&family=Figtree:wght@300;400;500;600;700&family=Poppins:wght@400;500;600&family=Montserrat:wght@400;500;600&family=Roboto:wght@400;500;700&family=Open+Sans:wght@400;500;600&family=Lato:wght@400;700&family=Nunito:wght@400;500;600;700&family=Raleway:wght@400;500;600&family=Work+Sans:wght@400;500;600&family=Mulish:wght@400;500;600&family=Source+Sans+3:wght@400;500;600&family=Playfair+Display:wght@400;500;600&family=Merriweather:wght@400;700&display=swap');
@@ -20,22 +39,57 @@
 
   :root {
     --bg: #E9E2D2; --surface: #F7F2E7; --surface-2: #EFE8D6; --sunk: #E1D8C2; --line: #D0C6AE;
-    --ink: #2A2419; --ink-dim: #6C6350; --gold: #937518; --gold-lit: #B08A34;
+    --ink: #2A2419; --ink-dim: #6C6350; --gold: #937518; --gold-lit: #B08A34; --gold-ink: #FBF7EC;
     --stage: #D8CFBC; --shadow: rgba(58,46,18,0.22);
     --card-bg: #F4ECE0; --card-rule: rgba(138,110,26,0.5);
     --radius: 12px;
+    color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
+    :root:not([data-theme]), :root[data-theme="sistem"] {
       --bg: #16130E; --surface: #201B13; --surface-2: #241E15; --sunk: #2C251A; --line: #392F20;
-      --ink: #ECE4D1; --ink-dim: #A99C7E; --gold: #C6A24E; --gold-lit: #DCBB6C;
+      --ink: #ECE4D1; --ink-dim: #A99C7E; --gold: #C6A24E; --gold-lit: #DCBB6C; --gold-ink: #FBF7EC;
       --stage: #201B12; --shadow: rgba(0,0,0,0.5);
+      color-scheme: dark;
     }
   }
-  :root[data-theme="dark"] {
+  :root[data-theme="koyu"] {
     --bg: #16130E; --surface: #201B13; --surface-2: #241E15; --sunk: #2C251A; --line: #392F20;
-    --ink: #ECE4D1; --ink-dim: #A99C7E; --gold: #C6A24E; --gold-lit: #DCBB6C;
+    --ink: #ECE4D1; --ink-dim: #A99C7E; --gold: #C6A24E; --gold-lit: #DCBB6C; --gold-ink: #FBF7EC;
     --stage: #201B12; --shadow: rgba(0,0,0,0.5);
+    color-scheme: dark;
+  }
+  :root[data-theme="mavi"] {
+    --bg: oklch(0.985 0.008 240); --surface: oklch(1 0 0); --surface-2: oklch(0.95 0.02 240);
+    --sunk: oklch(0.92 0.04 235); --line: oklch(0.87 0.03 240);
+    --ink: oklch(0.2 0.03 250); --ink-dim: oklch(0.48 0.04 245);
+    --gold: oklch(0.47 0.14 245); --gold-lit: oklch(0.55 0.13 245); --gold-ink: oklch(0.99 0 0);
+    --stage: oklch(0.94 0.025 240); --shadow: rgba(20,42,74,0.18);
+    color-scheme: light;
+  }
+  :root[data-theme="okyanus"] {
+    --bg: oklch(0.2 0.04 250); --surface: oklch(0.24 0.045 250); --surface-2: oklch(0.28 0.04 250);
+    --sunk: oklch(0.32 0.05 240); --line: oklch(1 0 0 / 12%);
+    --ink: oklch(0.95 0.01 230); --ink-dim: oklch(0.75 0.03 230);
+    --gold: oklch(0.74 0.12 195); --gold-lit: oklch(0.8 0.11 195); --gold-ink: oklch(0.18 0.04 250);
+    --stage: oklch(0.18 0.04 250); --shadow: rgba(0,8,20,0.5);
+    color-scheme: dark;
+  }
+  :root[data-theme="kagit"] {
+    --bg: oklch(0.965 0.018 85); --surface: oklch(0.985 0.012 85); --surface-2: oklch(0.93 0.022 80);
+    --sunk: oklch(0.9 0.035 75); --line: oklch(0.85 0.03 75);
+    --ink: oklch(0.26 0.03 60); --ink-dim: oklch(0.47 0.035 65);
+    --gold: oklch(0.5 0.1 55); --gold-lit: oklch(0.58 0.09 55); --gold-ink: oklch(0.99 0.01 85);
+    --stage: oklch(0.9 0.028 78); --shadow: rgba(58,42,18,0.2);
+    color-scheme: light;
+  }
+  :root[data-theme="karsitlik"] {
+    --bg: oklch(1 0 0); --surface: oklch(1 0 0); --surface-2: oklch(0.93 0 0);
+    --sunk: oklch(0.88 0.04 262); --line: oklch(0.25 0 0);
+    --ink: oklch(0 0 0); --ink-dim: oklch(0.25 0 0);
+    --gold: oklch(0.33 0.19 262); --gold-lit: oklch(0.26 0.19 262); --gold-ink: oklch(1 0 0);
+    --stage: oklch(0.92 0 0); --shadow: rgba(0,0,0,0.35);
+    color-scheme: light;
   }
 
   * { box-sizing: border-box; }
@@ -51,18 +105,26 @@
   .brand h1 { margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 20px; letter-spacing: 0.01em; }
   .brand .rule { height: 3px; width: 110px; border-top: 1.5px solid var(--gold); border-bottom: 1px solid var(--gold); }
   .brand p { margin: 2px 0 0; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-dim); }
-  .topbtn { appearance: none; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 13px; padding: 8px 12px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+  .topbtn { appearance: none; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 13px; padding: 8px 12px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; max-width: 100%; }
   .topbtn:hover { border-color: var(--gold); }
-  .topbtn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .topbtn:focus-visible, .top-theme:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .top-theme { position: relative; padding: 0; min-width: 0; }
+  .top-theme .theme-ico { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); pointer-events: none; line-height: 1; }
+  .top-theme::after { content: "\25BE"; position: absolute; right: 11px; top: 50%; transform: translateY(-50%); font-size: 11px; color: var(--ink-dim); pointer-events: none; }
+  .top-select { appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: inherit; font: inherit; font-size: 13px; padding: 8px 26px 8px 28px; border-radius: 999px; cursor: pointer; max-width: 100%; min-width: 0; }
+  .top-select:focus-visible { outline: none; }
+  .top-select option { background: var(--surface); color: var(--ink); }
 
   .workspace { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; }
 
 
   /* ---- stage / cards ---- */
   .stage { background: radial-gradient(140% 90% at 50% 0%, color-mix(in srgb, var(--stage) 84%, #fff) 0%, var(--stage) 62%), var(--stage); position: relative; overflow: hidden; min-height: 52vh; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .stage.zoomed { touch-action: none; cursor: grab; }
+  .stage.zoomed.panning { cursor: grabbing; }
   .stage-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; color: var(--ink-dim); font-size: 14px; }
   @media (min-width: 1180px) { .stage { min-height: 0; } }
-  .cards-row { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(var(--preview-scale, 0.3)); transform-origin: center; display: flex; gap: 56px; align-items: center; }
+  .cards-row { position: absolute; top: 50%; left: 50%; transform: translate(calc(-50% + var(--pan-x, 0px)), calc(-50% + var(--pan-y, 0px))) scale(var(--preview-scale, 0.3)); transform-origin: center; display: flex; gap: 56px; align-items: center; }
 
   .card { width: 1080px; height: var(--card-h, 1920px); position: relative; overflow: hidden; background: var(--card-bg); font-family: 'Lora', Georgia, serif; flex: 0 0 auto; filter: drop-shadow(0 18px 40px var(--shadow)); transition: outline-color 0.12s; outline: 6px solid transparent; outline-offset: 10px; cursor: pointer; }
   .cards-row.multi .card.sel { outline-color: var(--gold); }
@@ -148,7 +210,7 @@
   button.act:hover { border-color: var(--gold); }
   button.act:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   button.act:active { transform: translateY(1px); }
-  button.dice { flex: 1; background: var(--gold); border-color: var(--gold); color: #FBF7EC; font-weight: 700; padding: 11px 12px; font-size: 14.5px; }
+  button.dice { flex: 1; background: var(--gold); border-color: var(--gold); color: var(--gold-ink, #FBF7EC); font-weight: 700; padding: 11px 12px; font-size: 14.5px; }
   button.dice:hover { background: var(--gold-lit); border-color: var(--gold-lit); }
   button.nav { width: 38px; padding: 10px 0; font-size: 15px; flex: 0 0 auto; }
 
@@ -179,7 +241,7 @@
   .seg { display: flex; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
   .seg button { flex: 1; appearance: none; font: inherit; font-size: 13px; padding: 9px 6px; border: 0; border-right: 1px solid var(--line); background: var(--bg); color: var(--ink-dim); cursor: pointer; }
   .seg button:last-child { border-right: 0; }
-  .seg button[aria-pressed="true"] { background: var(--gold); color: #FBF7EC; font-weight: 700; }
+  .seg button[aria-pressed="true"] { background: var(--gold); color: var(--gold-ink, #FBF7EC); font-weight: 700; }
   .seg button:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
 
   .sublabel { font-size: 11px; color: var(--ink-dim); margin: 12px 0 6px; letter-spacing: 0.04em; text-transform: uppercase; }
@@ -206,7 +268,7 @@
 
   .share-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
   .share-grid button { font-size: 12px; padding: 9px 4px; }
-  .actions button.primary { width: 100%; background: var(--gold); border-color: var(--gold); color: #FBF7EC; font-weight: 700; padding: 12px; font-size: 14.5px; margin-bottom: 8px; }
+  .actions button.primary { width: 100%; background: var(--gold); border-color: var(--gold); color: var(--gold-ink, #FBF7EC); font-weight: 700; padding: 12px; font-size: 14.5px; margin-bottom: 8px; }
   .actions button.primary:hover { background: var(--gold-lit); }
 
   .modal { position: fixed; inset: 0; background: rgba(20,16,8,0.68); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
@@ -226,7 +288,7 @@
 
   /* ---- nav toolbar above stage ---- */
   .nav-ctl { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 8px 18px; border-bottom: 1px solid var(--line); background: var(--surface-2); flex-wrap: wrap; }
-  .nav-ctl .dice-ctl { background: var(--gold); border-color: var(--gold); color: #FBF7EC; font-weight: 700; padding: 7px 14px; font-size: 13px; white-space: nowrap; }
+  .nav-ctl .dice-ctl { background: var(--gold); border-color: var(--gold); color: var(--gold-ink, #FBF7EC); font-weight: 700; padding: 7px 14px; font-size: 13px; white-space: nowrap; }
   .nav-ctl .dice-ctl:hover { background: var(--gold-lit); border-color: var(--gold-lit); }
   .nav-ctl .nav-btn { width: 34px; padding: 7px 0; font-size: 14px; }
   .nav-ctl .combo-wrap { max-width: 240px; }
@@ -259,7 +321,7 @@
   @media (min-width: 701px) { .sure-row, .ayah-row { display: contents; } }
   .nav-ctl .ayah-label-ctl { font-size: 11px; color: var(--ink-dim); flex: 0 0 auto; }
   .nav-ctl .dash-ctl { color: var(--ink-dim); }
-  .top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; max-width: 100%; }
   .settings-overlay { position: fixed; inset: 0; z-index: 40; display: none; align-items: stretch; justify-content: flex-end; overscroll-behavior: contain; }
   .settings-overlay.open { display: flex; }
   .settings-overlay-bg { position: absolute; inset: 0; cursor: pointer; }
@@ -298,7 +360,7 @@
   /* ---- yazı tipi ızgarası, sayısal boyut, meâl düzenleme ---- */
   .fontgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .fontgrid button { appearance: none; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 9px 4px; font-size: 14px; cursor: pointer; min-height: 40px; }
-  .fontgrid button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #FBF7EC; font-weight: 700; }
+  .fontgrid button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--gold-ink, #FBF7EC); font-weight: 700; }
   .szin { font: inherit; width: 64px; padding: 4px 6px; text-align: right; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font-variant-numeric: tabular-nums; font-size: 14px; }
   .szin:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
   .slider-head .val { display: inline-flex; align-items: center; gap: 4px; }
@@ -322,9 +384,18 @@
     <div class="top-actions">
       <button class="topbtn" id="settingsBtn" type="button" aria-label="Ayarlar" title="Ayarlar">&#9881; Ayarlar</button>
       <button class="topbtn" id="shareBtn" type="button" aria-label="Paylaş" title="Paylaş">&#9654; Paylaş</button>
-      <button class="topbtn" id="themeBtn" type="button" aria-label="Tema değiştir">
-        <span id="themeIcon">&#9790;</span><span id="themeTxt">Koyu</span>
-      </button>
+      <label class="topbtn top-theme" title="Tema seçimi">
+        <span class="theme-ico" id="themeIcon" aria-hidden="true">&#9680;</span>
+        <select class="top-select" id="themeSelect" aria-label="Tema">
+          <option value="sistem">Sistem</option>
+          <option value="acik">Gündüz</option>
+          <option value="koyu">Gece</option>
+          <option value="mavi">Mavi</option>
+          <option value="okyanus">Okyanus</option>
+          <option value="kagit">Kâğıt</option>
+          <option value="karsitlik">Yüksek karşıtlık</option>
+        </select>
+      </label>
     </div>
   </header>
 
@@ -557,7 +628,7 @@
     <div id="mealEdits"></div>
     <div class="share-grid" style="margin-top:16px">
       <button class="act" id="mealRevertAll" type="button">Hepsini orijinaline döndür</button>
-      <button class="act" id="mealDone" type="button" style="background:var(--gold);border-color:var(--gold);color:#FBF7EC;font-weight:700">Tamam</button>
+      <button class="act" id="mealDone" type="button" style="background:var(--gold);border-color:var(--gold);color:var(--gold-ink, #FBF7EC);font-weight:700">Tamam</button>
     </div>
     <p class="hint">Değişiklik karta anında yansır ve seçili meâl için tarayıcıda saklanır.</p>
   </div>
@@ -608,8 +679,8 @@
     sure: 2, a1: 255, a2: 255,
     frame: "ornate", bg: "#F4ECE0",
     auto: true, spread: true, compact: false, tight: 0, justify: false, justFit: true, arJustify: false, besmele: true, splitMode: "auto",
-    mealKey: AtelierCore.INITIAL_DEFAULT_MEAL, arText: "simple", arFont: "UthmanicHafs", mealFont: "Lora", mealItalic: true, besmeleSize: null, randDays: 30, last: null, shared: null,
-    authorSize: null, pageNumSize: 26,
+    mealKey: AtelierCore.INITIAL_DEFAULT_MEAL, mealChosen: false, arText: "simple", arFont: "UthmanicHafs", mealFont: "Lora", mealItalic: true, besmeleSize: null, randDays: 30, last: null, shared: null,
+    authorSize: null, pageNumSize: 26, theme: "sistem",
     pages: [], sel: 0
   };
   var DEF = { ink: "#234B32", srcInk: "#8A6E1A", mealFont: "Lora", authorSize: null, pageNumSize: 26 };
@@ -624,7 +695,7 @@
     state.auto = p.auto; state.spread = p.spread; state.compact = p.compact; state.tight = p.tight;
     state.justify = p.justify; state.justFit = p.justFit; state.arJustify = p.arJustify;
     state.besmele = p.besmele; state.splitMode = p.splitMode;
-    state.mealKey = p.mealKey; state.arText = p.arText; state.arFont = p.arFont;
+    state.mealKey = p.mealKey; state.mealChosen = !!p.mealChosen; state.arText = p.arText; state.arFont = p.arFont;
     state.mealFont = p.mealFont; DEF.mealFont = p.mealFont; state.mealItalic = p.mealItalic;
     state.besmeleSize = p.besmeleSize; state.randDays = p.randDays;
     state.authorSize = p.authorSize; state.pageNumSize = p.pageNumSize;
@@ -632,9 +703,10 @@
     DEF.ink = p.ink; DEF.srcInk = p.srcInk;
     state.last = [p.sure, p.a1, p.a2];
     state.shared = p.shared;
+    state.theme = p.theme || "sistem";
     EDITS = p.edits || {};
     pendingDraft = p.draft || null;
-    if (p.theme) document.documentElement.setAttribute("data-theme", p.theme);
+    document.documentElement.setAttribute("data-theme", state.theme);
   }
   function buildDraftSnapshot() {
     if (!state.pages || !state.pages.length) return null;
@@ -662,10 +734,10 @@
       localStorage.setItem(LS, JSON.stringify({
         v: AtelierCore.SCHEMA_VERSION,
         frame: state.frame, bg: state.bg, auto: state.auto, spread: state.spread, compact: state.compact, tight: state.tight, justify: state.justify, justFit: state.justFit, arJustify: state.arJustify, besmele: state.besmele, splitMode: state.splitMode,
-        mealKey: state.mealKey, arText: state.arText, arFont: state.arFont, mealFont: state.mealFont, mealItalic: state.mealItalic, besmeleSize: state.besmeleSize, randDays: state.randDays,
+        mealKey: state.mealKey, mealChosen: !!state.mealChosen, arText: state.arText, arFont: state.arFont, mealFont: state.mealFont, mealItalic: state.mealItalic, besmeleSize: state.besmeleSize, randDays: state.randDays,
         last: [state.sure, state.a1, state.a2], shared: state.shared, authorSize: state.authorSize, pageNumSize: state.pageNumSize,
         ink: pg.ink || DEF.ink, srcInk: pg.srcInk || DEF.srcInk,
-        theme: document.documentElement.getAttribute("data-theme") || "",
+        theme: state.theme || "sistem",
         edits: EDITS,
         draft: buildDraftSnapshot()
       }));
@@ -1178,11 +1250,33 @@
     save();
   }
 
-  function fitPreview() {
+  var stageZoom = 1, stagePanX = 0, stagePanY = 0;
+  function getStageMetrics() {
     var n = state.pages.length || 1;
     var rowW = n * 1080 + (n - 1) * 56;
-    var w = Math.max(120, stage.clientWidth - 44), h = Math.max(180, stage.clientHeight - 44);
-    cardsRow.style.setProperty("--preview-scale", clamp(Math.min(w / rowW, h / Math.max.apply(null, state.pages.map(function (p) { return p.cardH || 1920; }).concat([CARD_H_MIN]))), 0.06, 0.92).toFixed(4));
+    var maxCardH = Math.max.apply(null, state.pages.map(function (p) { return p.cardH || 1920; }).concat([CARD_H_MIN]));
+    var stageW = stage.clientWidth || 120, stageH = stage.clientHeight || 180;
+    var w = Math.max(120, stageW - 44), h = Math.max(180, stageH - 44);
+    var baseScale = clamp(Math.min(w / rowW, h / maxCardH), 0.06, 0.92);
+    return { stageW: stageW, stageH: stageH, rowW: rowW, maxCardH: maxCardH, baseScale: baseScale };
+  }
+  function applyStageTransform(m) {
+    m = m || getStageMetrics();
+    stageZoom = AtelierCore.clampZoom(stageZoom);
+    if (stageZoom <= 1.001) {
+      stageZoom = 1; stagePanX = 0; stagePanY = 0;
+    } else {
+      var bounds = AtelierCore.computePanBounds(m.stageW, m.stageH, m.rowW, m.maxCardH, m.baseScale, stageZoom);
+      var clamped = AtelierCore.clampPan(stagePanX, stagePanY, bounds);
+      stagePanX = clamped.x; stagePanY = clamped.y;
+    }
+    cardsRow.style.setProperty("--preview-scale", (m.baseScale * stageZoom).toFixed(4));
+    cardsRow.style.setProperty("--pan-x", stagePanX.toFixed(1) + "px");
+    cardsRow.style.setProperty("--pan-y", stagePanY.toFixed(1) + "px");
+    stage.classList.toggle("zoomed", stageZoom > 1.001);
+  }
+  function fitPreview() {
+    applyStageTransform(getStageMetrics());
   }
 
   /* ---- controls <-> selected page ---- */
@@ -1246,6 +1340,7 @@
   function loadRef(s, a1, a2, opts) {
     opts = opts || {};
     if (!opts.fromInit) { userNavigated = true; pendingDraft = null; hydrated = true; }
+    stageZoom = 1; stagePanX = 0; stagePanY = 0;
     var normR = normalizeRange(s, a1, a2);
     state.sure = normR.sure;
     state.a1 = normR.a1;
@@ -1744,12 +1839,21 @@
   function syncFrameSeg() { try { Array.prototype.forEach.call($("frameSeg").querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.frame === state.frame)); }); } catch(e){} }
   function syncSplitSeg() { try { Array.prototype.forEach.call($("splitSeg").querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.split === state.splitMode)); }); } catch(e){} }
   function syncMealFontSeg() { try { Array.prototype.forEach.call($("mealFontSeg").querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.font === state.mealFont)); }); } catch(e){} }
+  var THEME_ICONS = {
+    sistem: "\u25D0",
+    acik: "\u2600",
+    koyu: "\u263E",
+    mavi: "\u25C6",
+    okyanus: "\u25C8",
+    kagit: "\u25CB",
+    karsitlik: "\u25D1"
+  };
   function syncTheme() {
-    var d = document.documentElement.getAttribute("data-theme");
-    var prefersDark = typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches;
-    var dark = d === "dark" || (!d && prefersDark);
-    $("themeIcon").innerHTML = dark ? "&#9728;" : "&#9790;";
-    $("themeTxt").textContent = dark ? "Açık" : "Koyu";
+    var t = AtelierCore.normalizeTheme(state.theme);
+    state.theme = t;
+    document.documentElement.setAttribute("data-theme", t);
+    if ($("themeSelect")) $("themeSelect").value = t;
+    if ($("themeIcon")) $("themeIcon").textContent = THEME_ICONS[t] || "\u25D0";
   }
 
   /* ---- events ---- */
@@ -1818,48 +1922,200 @@
   $("nextBtn").addEventListener("click", function () { stepAyah(1); });
 
   (function () {
-    var sw = null, ptrs = {};
+    var sw = null, panDrag = null, pinch = null, ptrs = {}, hadMultiTouch = false, lastTap = null;
     function countPtrs() { return Object.keys(ptrs).length; }
     function isExcluded(target) {
       if (!target || !target.closest) return true;
       return !!target.closest(".rz, button, a, input, select, textarea, label, .settings-overlay, .modal");
     }
+    function stageCenter() {
+      var r = stage.getBoundingClientRect ? stage.getBoundingClientRect() : null;
+      if (r && r.width > 0 && r.height > 0) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      return { x: (stage.clientWidth || 0) / 2, y: (stage.clientHeight || 0) / 2 };
+    }
+    function twoPtrMetrics() {
+      var ks = Object.keys(ptrs);
+      if (ks.length < 2) return null;
+      var a = ptrs[ks[0]], b = ptrs[ks[1]], c = stageCenter();
+      return {
+        dist: Math.hypot(b.x - a.x, b.y - a.y),
+        midRelX: (a.x + b.x) / 2 - c.x,
+        midRelY: (a.y + b.y) / 2 - c.y
+      };
+    }
+    function resetZoom() {
+      var wasZoomed = stageZoom > 1.001 || stagePanX !== 0 || stagePanY !== 0;
+      stageZoom = 1; stagePanX = 0; stagePanY = 0;
+      stage.classList.remove("panning");
+      fitPreview();
+      if (wasZoomed) suppressCardClickUntil = Date.now() + 250;
+      return wasZoomed;
+    }
+
+    stage.addEventListener("touchstart", function (e) {
+      if (e.touches && e.touches.length >= 2 && e.cancelable) e.preventDefault();
+    }, { passive: false });
+    stage.addEventListener("touchmove", function (e) {
+      if (!e.touches) return;
+      if (e.touches.length >= 2 && e.cancelable) { e.preventDefault(); return; }
+      if (stageZoom > 1.001 && !isExcluded(e.target) && e.cancelable) e.preventDefault();
+    }, { passive: false });
+
     stage.addEventListener("pointerdown", function (e) {
-      ptrs[e.pointerId] = true;
-      if (countPtrs() > 1 || e.button > 0 || isExcluded(e.target) || document.querySelector(".rz.drag")) {
-        sw = null; return;
+      if (e.button > 0) return;
+      if (isExcluded(e.target) || document.querySelector(".rz.drag") || isResizingCard) {
+        sw = null; panDrag = null; return;
       }
-      sw = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now() };
+      ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var cnt = countPtrs();
+      if (cnt >= 2) {
+        sw = null; panDrag = null; hadMultiTouch = true; lastTap = null;
+        stage.classList.remove("panning");
+        if (cnt === 2) {
+          var m = twoPtrMetrics();
+          if (m && m.dist > 4) {
+            pinch = {
+              dist0: m.dist, zoom0: stageZoom,
+              panX0: stagePanX, panY0: stagePanY,
+              midRelX0: m.midRelX, midRelY0: m.midRelY
+            };
+          }
+        }
+        return;
+      }
+      if (stageZoom > 1.001) {
+        sw = null;
+        panDrag = { id: e.pointerId, startX: e.clientX, startY: e.clientY, panX0: stagePanX, panY0: stagePanY, moved: false };
+        stage.classList.add("panning");
+      } else {
+        panDrag = null;
+        sw = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now() };
+      }
     });
+
     stage.addEventListener("pointermove", function (e) {
+      if (ptrs[e.pointerId]) {
+        ptrs[e.pointerId].x = e.clientX;
+        ptrs[e.pointerId].y = e.clientY;
+      }
+      if (countPtrs() >= 2 && pinch) {
+        var m = twoPtrMetrics();
+        if (m && m.dist > 4) {
+          var met = getStageMetrics();
+          var res = AtelierCore.computePinchTransform({
+            zoom0: pinch.zoom0, panX0: pinch.panX0, panY0: pinch.panY0,
+            baseScale: met.baseScale,
+            midRelX0: pinch.midRelX0, midRelY0: pinch.midRelY0,
+            midRelX1: m.midRelX, midRelY1: m.midRelY,
+            dist0: pinch.dist0, dist1: m.dist,
+            stageW: met.stageW, stageH: met.stageH,
+            contentW: met.rowW, contentH: met.maxCardH
+          });
+          if (Math.abs(res.zoom - pinch.zoom0) > 0.02) suppressCardClickUntil = Date.now() + 300;
+          stageZoom = res.zoom; stagePanX = res.panX; stagePanY = res.panY;
+          applyStageTransform(met);
+        }
+        return;
+      }
+      if (panDrag && panDrag.id === e.pointerId) {
+        var dx = e.clientX - panDrag.startX, dy = e.clientY - panDrag.startY;
+        if (Math.hypot(dx, dy) > 4) {
+          panDrag.moved = true;
+          suppressCardClickUntil = Date.now() + 250;
+        }
+        var pm = getStageMetrics();
+        var bounds = AtelierCore.computePanBounds(pm.stageW, pm.stageH, pm.rowW, pm.maxCardH, pm.baseScale, stageZoom);
+        var cl = AtelierCore.clampPan(panDrag.panX0 + dx, panDrag.panY0 + dy, bounds);
+        stagePanX = cl.x; stagePanY = cl.y;
+        applyStageTransform(pm);
+        return;
+      }
       if (!sw || sw.id !== e.pointerId) return;
-      if (countPtrs() > 1) { sw = null; return; }
-      var dx = e.clientX - sw.x, dy = e.clientY - sw.y;
-      if (Math.abs(dy) > 18 && Math.abs(dy) > Math.abs(dx) * 1.15) sw = null;
+      if (countPtrs() > 1 || stageZoom > 1.001) { sw = null; return; }
+      var sdx = e.clientX - sw.x, sdy = e.clientY - sw.y;
+      if (Math.abs(sdy) > 18 && Math.abs(sdy) > Math.abs(sdx) * 1.15) sw = null;
     });
+
     stage.addEventListener("pointerup", function (e) {
       var activeBefore = countPtrs();
       delete ptrs[e.pointerId];
-      if (!sw || sw.id !== e.pointerId) return;
-      var s = sw; sw = null;
-      var selTxt = "";
-      try { selTxt = window.getSelection ? String(window.getSelection()).trim() : ""; } catch (x) {}
-      var dir = AtelierCore.evalSwipeGesture({
-        startX: s.x, startY: s.y, endX: e.clientX, endY: e.clientY,
-        durationMs: Date.now() - s.t,
-        activePointers: activeBefore,
-        hasSelection: selTxt.length > 0,
-        cancelled: false,
-        excludedTarget: isExcluded(e.target)
-      });
-      if (dir !== 0) {
-        suppressCardClickUntil = Date.now() + 250;
-        stepAyah(dir);
+      var activeAfter = countPtrs();
+
+      if (pinch && activeAfter < 2) {
+        pinch = null;
+        suppressCardClickUntil = Date.now() + 300;
       }
+
+      if (panDrag && panDrag.id === e.pointerId) {
+        var wasMoved = panDrag.moved;
+        panDrag = null;
+        stage.classList.remove("panning");
+        if (wasMoved) {
+          suppressCardClickUntil = Date.now() + 250;
+          lastTap = null;
+        } else if (!hadMultiTouch && !isExcluded(e.target)) {
+          var nowP = Date.now();
+          if (lastTap && (nowP - lastTap.t) <= 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) <= 28) {
+            lastTap = null;
+            resetZoom();
+          } else {
+            lastTap = { t: nowP, x: e.clientX, y: e.clientY };
+          }
+        }
+        if (activeAfter === 0) hadMultiTouch = false;
+        return;
+      }
+
+      var s = (sw && sw.id === e.pointerId) ? sw : null;
+      if (s) sw = null;
+
+      if (!hadMultiTouch && activeBefore === 1 && !isExcluded(e.target)) {
+        var selTxt = "";
+        try { selTxt = window.getSelection ? String(window.getSelection()).trim() : ""; } catch (x) {}
+        if (s) {
+          var dir = AtelierCore.evalSwipeGesture({
+            startX: s.x, startY: s.y, endX: e.clientX, endY: e.clientY,
+            durationMs: Date.now() - s.t,
+            activePointers: activeBefore,
+            hasSelection: selTxt.length > 0,
+            cancelled: false,
+            excludedTarget: isExcluded(e.target),
+            zoom: stageZoom,
+            pinched: hadMultiTouch
+          });
+          if (dir !== 0) {
+            suppressCardClickUntil = Date.now() + 250;
+            lastTap = null;
+            stepAyah(dir);
+            if (activeAfter === 0) hadMultiTouch = false;
+            return;
+          }
+        }
+        if (stageZoom <= 1.001 && (!s || Math.hypot(e.clientX - s.x, e.clientY - s.y) <= 12)) {
+          var nowT = Date.now();
+          if (lastTap && (nowT - lastTap.t) <= 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) <= 28) {
+            lastTap = null;
+            resetZoom();
+          } else {
+            lastTap = { t: nowT, x: e.clientX, y: e.clientY };
+          }
+        }
+      }
+      if (activeAfter === 0) hadMultiTouch = false;
     });
+
+    stage.addEventListener("dblclick", function (e) {
+      if (isExcluded(e.target)) return;
+      lastTap = null;
+      resetZoom();
+    });
+
     function cancelSwipe(e) {
       delete ptrs[e.pointerId];
+      if (countPtrs() < 2) pinch = null;
+      if (panDrag && panDrag.id === e.pointerId) { panDrag = null; stage.classList.remove("panning"); }
       if (sw && sw.id === e.pointerId) sw = null;
+      if (countPtrs() === 0) hadMultiTouch = false;
     }
     stage.addEventListener("pointercancel", cancelSwipe);
     stage.addEventListener("lostpointercapture", cancelSwipe);
@@ -2101,13 +2357,20 @@
   $("modal").addEventListener("click", function (e) { if (e.target === $("modal")) closeModal(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModal(); });
 
-  $("themeBtn").addEventListener("click", function () {
-    var cur = document.documentElement.getAttribute("data-theme");
-    var prefersDark = typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches;
-    var next = cur === "dark" ? "light" : (cur === "light" ? "dark" : (prefersDark ? "light" : "dark"));
-    document.documentElement.setAttribute("data-theme", next);
-    syncTheme(); save(); fitPreview();
-  });
+  if ($("themeSelect")) {
+    $("themeSelect").addEventListener("change", function () {
+      state.theme = AtelierCore.normalizeTheme(this.value);
+      syncTheme(); save(); fitPreview();
+    });
+  }
+  if (typeof matchMedia === "function") {
+    var mqDark = matchMedia("(prefers-color-scheme: dark)");
+    var onSysThemeChange = function () {
+      if (state.theme === "sistem") syncTheme();
+    };
+    if (typeof mqDark.addEventListener === "function") mqDark.addEventListener("change", onSysThemeChange);
+    else if (typeof mqDark.addListener === "function") mqDark.addListener(onSysThemeChange);
+  }
 
   if (typeof ResizeObserver === "function") new ResizeObserver(fitPreview).observe(stage);
   window.addEventListener("resize", fitPreview);
@@ -2200,6 +2463,7 @@
     toast("Meâl yükleniyor…");
     loadMeal(key).then(function () {
       state.mealKey = key;
+      state.mealChosen = true;
       state._offlineFallback = null;
       pendingDraft = null;
       userNavigated = true;

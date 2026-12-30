@@ -147,7 +147,9 @@ işaretinden ikiye), `1 / 2` numarası, çerçeve (yok/sade/süslü), renkler, 4
 
 ## Yenilikler (v5)
 
-- **İlk açılış ve varsayılan meâl:** İlk kurulumda varsayılan meâl **Diyanet İşleri Meali (Yeni)** (`diyanetisleriyeni`) ve başlangıç ayeti `2:255`tir; kayıtlı tercihler korunur. Yenilemede en son bakılan ayet, meâl düzenlemeleri ve kart bazlı özelleştirmeler geri yüklenir; rastgele seçim yalnız **Rastgele ayet** düğmesiyle çalışır
+- **İlk açılış, varsayılan meâl ve göç:** İlk kurulumda varsayılan meâl **Diyanet İşleri Meali (Yeni)** (`diyanetisleriyeni`) ve başlangıç ayeti `2:255`tir; kayıtlı tercihler korunur. Eski kayıtlarda kullanıcı meâl seçiciden özellikle seçmediyse (`mealChosen` yokken) `"diyanet"` otomatik olarak `"diyanetisleriyeni"`ye yükseltilir; kayıtlı düzenlemeler korunur. Yenilemede en son bakılan ayet, meâl düzenlemeleri ve kart bazlı özelleştirmeler geri yüklenir; rastgele seçim yalnız **Rastgele ayet** düğmesiyle çalışır
+- **Temalar:** Üst çubuktaki tema seçiciden 7 tema seçilebilir: Sistem (cihazın açık/koyu tercihini izler), Gündüz, Gece, Mavi, Okyanus, Kâğıt ve Yüksek karşıtlık. Kart PNG çıktısı temadan etkilenmez
+- **Panoda iki parmakla yakınlaştırma:** Önizleme panosunda iki parmakla 1–4× yakınlaştırma, yakınlaşmışken tek parmakla sınırlı gezdirme ve çift dokunmayla 1×'e dönme desteklenir; yakınlaşmışken yatay kaydırma ayet değiştirmez
 - **Birleşik meâl grupları:** Seçili meâlde ortak çevirili ardışık ayetler otomatik olarak grubu kapsayacak şekilde normalleştirilir, çoklu kartlarda grup bütünlüğü korunur
 - **Ayet seçimi ve dokunma kaydırma:** Hem başlangıç hem bitiş için açılır liste yanında doğrudan sayı girişi vardır. Panoda sağa/sola kaydırma önceki/sonraki ayet veya gruba geçer
 - **Paylaşım ve önbellek:** Paylaşım penceresi hemen açılır, kart PNG'leri arka planda hazırlanıp önbelleklenir; mobil tarayıcıda tüm platform düğmeleri cihazın yerel paylaşım ekranını kullanır
